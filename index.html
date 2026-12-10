@@ -605,7 +605,6 @@ function renderArchiveTable(){
     return `<tr><td><strong>${esc(n)}</strong></td><td>${renderComparedSets(v,pv)}</td><td class="small">${pv!==null?esc(pv):"—"}</td></tr>`;
   }).join("")}</tbody></table></div>`;
 }
-seedLegacyWeights();seedLegacyWeights();normalizePush1Cardio();renderStats();renderHistory();renderProgram();loadProfile();renderMeasures();renderArchiveTable();renderBodyMap();initCloud();
 
 const BODY_TIERS=[
   {level:0,name:"Başlangıç",color:"#6c7582",min:0},
@@ -829,6 +828,7 @@ function renderBodyMap(){
   selectBodyRegion(selectedBodyRegion);
 }
 
+seedLegacyWeights();normalizePush1Cardio();renderStats();renderHistory();renderProgram();loadProfile();renderMeasures();renderArchiveTable();renderBodyMap();initCloud();
 </script>
 </body>
 </html>
