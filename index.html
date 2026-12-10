@@ -25,7 +25,7 @@ main{max-width:1050px;margin:auto;padding:0 16px 48px}.card{background:var(--pan
 .rank-row.locked{opacity:.62}
 .rank-row-left{display:flex;align-items:center;gap:10px}
 .rank-row-left svg{width:32px;height:32px;flex-shrink:0}
-.label{font-size:11px;letter-spacing:1.2px;color:var(--muted);font-weight:750}.rank{font-size:34px;font-weight:900;color:var(--accent);margin:4px 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stats strong{display:block;font-size:22px;margin-top:3px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.tab,button{border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:11px 13px;cursor:pointer;font-weight:700}.tab.active{border-color:var(--accent);color:var(--accent)}button.primary{background:var(--accent);color:#10160a;border:0}.tabpane{display:none}.tabpane.active{display:block}
+.label{font-size:11px;letter-spacing:1.2px;color:var(--muted);font-weight:750}.rank{font-size:34px;font-weight:900;color:var(--accent);margin:4px 0}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stats strong{display:block;font-size:22px;margin-top:3px}.statbox{cursor:pointer;padding:8px 10px;border-radius:11px;border:1px solid transparent;transition:border-color .15s,background .15s}.statbox:hover{border-color:var(--accent);background:#19221a}.exhead-actions{display:flex;align-items:center;gap:5px;flex-shrink:0}.movebtn{padding:4px 8px;font-size:12px;line-height:1.1;border-radius:7px}.movebtn:disabled{opacity:.3;cursor:default}.superset-pair{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px;background:#11161f}.superset-sub{display:grid;grid-template-columns:130px 1fr 1fr;gap:7px;align-items:center;margin-top:6px}.superset-sub:first-child{margin-top:0}.superset-name{font-size:12px;font-weight:700;color:var(--accent)}@media(max-width:650px){.superset-sub{grid-template-columns:1fr 1fr}.superset-name{grid-column:1 / -1}}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.tab,button{border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:11px 13px;cursor:pointer;font-weight:700}.tab.active{border-color:var(--accent);color:var(--accent)}button.primary{background:var(--accent);color:#10160a;border:0}.tabpane{display:none}.tabpane.active{display:block}
 label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}input,select{background:#0c1118;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:11px;width:100%;outline:0}input:focus,select:focus{border-color:var(--accent)}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1;min-width:130px}.small{color:var(--muted);font-size:12px}
 .workoutGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.workoutBtn{min-height:86px;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px}.workoutBtn strong{display:block;font-size:16px}.workoutBtn small{color:var(--muted)}
@@ -34,7 +34,7 @@ label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}input,se
 .item{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:12px;display:flex;justify-content:space-between;gap:10px;align-items:center;margin:8px 0}.item small{display:block;color:var(--muted);margin-top:3px}.pill{font-size:12px;border:1px solid var(--line);border-radius:8px;padding:5px 8px}
 .library{display:grid;grid-template-columns:1fr 1fr;gap:8px}.libitem{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
 button.danger{color:var(--bad)}button.compact{padding:7px 9px;font-size:12px}.message{padding:10px;background:#19221a;border:1px solid #3c5933;border-radius:10px;color:var(--good);font-size:13px}
-@media(max-width:650px){.hero{grid-template-columns:1fr}.workoutGrid{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(3,1fr)}.library{grid-template-columns:1fr}.sessionControls{width:100%}.sessionControls input{flex:1}}
+@media(max-width:650px){.hero{grid-template-columns:1fr}.workoutGrid{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(2,1fr)}.library{grid-template-columns:1fr}.sessionControls{width:100%}.sessionControls input{flex:1}}
 
 .measuregrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .measurehero{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
@@ -111,11 +111,12 @@ button.danger{color:var(--bad)}button.compact{padding:7px 9px;font-size:12px}.me
 <header><div class="logo">GYM<span>RANK</span></div><span class="small">6 gün · Pazar off</span></header>
 <div class="authwrap"><span id="cloudStatus" class="authstatus">Bulut bağlantısı hazırlanıyor…</span><button id="signOutBtn" class="authbtn" style="display:none" onclick="cloudSignOut()">Çıkış yap</button></div>
 <div id="authOverlay" class="authoverlay"><div class="authbox"><h2>GYM<span style="color:var(--accent)">RANK</span></h2><div class="small">Kişisel hesabınla giriş yap. Verilerin cihazlar arasında eşitlenir.</div><label>E-posta</label><input id="authEmail" type="email" autocomplete="email" placeholder="E-posta adresin"><label>Şifre</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="En az 6 karakter"><div class="row"><button class="primary" onclick="cloudSignIn()">Giriş yap</button><button onclick="cloudSignUp()">Hesap oluştur</button></div><div id="authMessage" class="authmsg"></div></div></div>
+<div id="statsModal" class="rankmodal-overlay" onclick="if(event.target===this)closeStatsModal()"><div class="rankmodal"><div class="measurehero" style="margin-bottom:12px"><h3 id="statsModalTitle" style="margin:0">İstatistik</h3><button class="compact" onclick="closeStatsModal()">Kapat</button></div><div id="statsModalBody"></div></div></div>
 <div id="rankModal" class="rankmodal-overlay" onclick="if(event.target===this)closeRankModal()"><div class="rankmodal"><div class="measurehero" style="margin-bottom:12px"><h3 style="margin:0">Rütbe & Gelişim Yolculuğu</h3><button class="compact" onclick="closeRankModal()">Kapat</button></div><div id="rankModalBody"></div></div></div>
 <main>
 <div class="hero">
  <div class="card rankcard" onclick="openRankModal()"><div class="rank-info"><div class="label">GELİŞİM XP</div><div class="rank" id="xp">0 XP</div><div class="small" id="xpHint">Antrenmanlarını kaydettikçe gelişim takibi burada.</div><div class="small" style="margin-top:4px;color:var(--accent)">Rütbe detayları için tıkla →</div></div><div class="rank-emblem" id="rankBadgeBox"></div></div>
- <div class="card stats"><div><div class="label">ANTRENMAN</div><strong id="sessions">0</strong></div><div><div class="label">SET</div><strong id="sets">0</strong></div><div><div class="label">PR</div><strong id="prs">0</strong></div></div>
+ <div class="card stats"><div class="statbox" onclick="openStatsModal('workouts')"><div class="label">ANTRENMAN</div><strong id="sessions">0</strong><div class="small" id="sessionsSub">Uygulamada: 0</div><div class="small" style="margin-top:3px;color:var(--accent)">Detay →</div></div><div class="statbox" onclick="openStatsModal('sets')"><div class="label">SET</div><strong id="sets">0</strong><div class="small" id="setsSub">Uygulamada: 0</div><div class="small" style="margin-top:3px;color:var(--accent)">Detay →</div></div></div>
 </div>
 <div class="tabs">
 <button class="tab active" data-pane="home">Yeni antrenman</button><button class="tab" data-pane="history">Geçmiş</button><button class="tab" data-pane="archive">Dönem Tablosu</button><button class="tab" data-pane="body">Vücudum</button><button class="tab" data-pane="program">Programım</button><button class="tab" data-pane="measure">Kilo & ölçüler</button><button class="tab" data-pane="profile">Profil & yedek</button>
@@ -377,25 +378,29 @@ function persist(){localStorage.setItem("gymrank_sessions",JSON.stringify(sessio
 function switchPane(id){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.pane===id));document.querySelectorAll(".tabpane").forEach(s=>s.classList.toggle("active",s.id===id))}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>switchPane(b.dataset.pane));
 function resetSaveButton(){const b=document.querySelector('#session .primary');b.textContent='Antrenmanı bitir & kaydet';b.onclick=saveSession}
-function startTemplate(name){resetSaveButton();activeSession={name,date:todayISO(),exercises:program[name].map(([exercise,sets])=>({exercise,sets:Array.from({length:sets},()=>exercise==="Kardiyo"?{cardioType:"",speed:"",duration:""}:{weight:"",reps:""})}))};openSession()}
+function isSupersetEx(name){return /superset/i.test(name||"")&&String(name).includes("+");}
+function getSupersetParts(name){const clean=String(name||"").replace(/\(.*?\)/g,"").trim();const parts=clean.split("+").map(s=>s.trim()).filter(Boolean);return parts.length>=2?[parts[0],parts[1]]:["Hareket 1","Hareket 2"];}
+function makeEmptySet(name){if(name==="Kardiyo")return {cardioType:"",speed:"",duration:""};if(isSupersetEx(name))return {aWeight:"",aReps:"",bWeight:"",bReps:""};return {weight:"",reps:""};}
+function startTemplate(name){resetSaveButton();activeSession={name,date:todayISO(),exercises:program[name].map(([exercise,sets])=>({exercise,sets:Array.from({length:sets},()=>makeEmptySet(exercise))}))};openSession()}
 function startFree(){resetSaveButton();activeSession={name:"Serbest Antrenman",date:todayISO(),exercises:[]};openSession()}
 function openSession(){document.getElementById("session").style.display="block";document.getElementById("sessionTitle").textContent=activeSession.name;document.getElementById("sessionSubtitle").textContent=activeSession.exercises.length+" hareket · Set set kayıt";document.getElementById("sessionDate").value=activeSession.date;renderSession();document.getElementById("session").scrollIntoView({behavior:"smooth",block:"start"});}
 function fmtCardioSet(s){if(s.cardioType==="Yok"&&s.speed==="Yok"&&s.duration==="Yok")return "Yok.";let p=[];if(s.cardioType)p.push(s.cardioType);if(s.speed)p.push("Hız/Yük: "+s.speed);if(s.duration)p.push(/^\d+$/.test(String(s.duration).trim())?s.duration+" dk":s.duration);return p.join(" · ");}
-function renderSession(){const root=document.getElementById("sessionExercises");root.innerHTML=activeSession.exercises.map((ex,i)=>{let prev=findPrevious(ex.exercise,activeSession.date,activeSession.name);const isC=ex.exercise==="Kardiyo";return `<div class="exercise open" id="ex${i}"><div class="exhead" onclick="toggleExercise(${i})"><div><strong>${esc(ex.exercise)}</strong><small>${isC?`${ex.sets.length} kayıt`:`${ex.sets.length} set`} · ${prev?`Son: ${prev}`:"İlk kayıt"}</small></div><span>⌄</span></div><div class="exbody">${ex.sets.map((s,j)=>isC?`<div class="cardiogrid"><div><label>KARDİYO TÜRÜ</label><input type="text" value="${esc(s.cardioType||"")}" placeholder="Bisiklet, eğimli koşu bandı vb." onchange="updateSet(${i},${j},'cardioType',this.value)"></div><div><label>HIZ / YÜK</label><input type="text" value="${esc(s.speed||"")}" placeholder="Hız veya seviye" onchange="updateSet(${i},${j},'speed',this.value)"></div><div><label>SÜRE</label><div class="dkwrap"><input type="number" min="0" value="${esc(s.duration||"")}" placeholder="20" onchange="updateSet(${i},${j},'duration',this.value)"><span>dk</span></div></div></div>`:`<div class="setgrid"><div class="setnum">SET ${j+1}</div><div><label>KG</label><input type="number" step=".25" min="0" value="${esc(s.weight)}" placeholder="kg" onchange="updateSet(${i},${j},'weight',this.value)"></div><div><label>TEKRAR</label><input type="number" min="0" value="${esc(s.reps)}" placeholder="tekrar" onchange="updateSet(${i},${j},'reps',this.value)"></div></div>`).join("")}<div class="row" style="margin-top:10px"><button class="compact" onclick="addSet(${i})">${isC?"+ Kardiyo ekle":"+ Set ekle"}</button><button class="compact" onclick="removeSet(${i})">${isC?"− Son kayıt":"− Son set"}</button><button class="compact danger" onclick="removeExercise(${i})">Hareketi sil</button></div></div></div>`}).join("");}
+function moveExercise(i,dir,ev){if(ev)ev.stopPropagation();const ni=i+dir;if(!activeSession||ni<0||ni>=activeSession.exercises.length)return;const arr=activeSession.exercises;[arr[i],arr[ni]]=[arr[ni],arr[i]];renderSession();}
+function renderSession(){const root=document.getElementById("sessionExercises");const total=activeSession.exercises.length;root.innerHTML=activeSession.exercises.map((ex,i)=>{let prev=findPrevious(ex.exercise,activeSession.date,activeSession.name);const isC=ex.exercise==="Kardiyo";const isSS=isSupersetEx(ex.exercise);const parts=isSS?getSupersetParts(ex.exercise):null;const setCountTxt=isC?`${ex.sets.length} kayıt`:isSS?`${ex.sets.length} superset (2×1 set)`:`${ex.sets.length} set`;return `<div class="exercise open" id="ex${i}"><div class="exhead" onclick="toggleExercise(${i})"><div><strong>${esc(ex.exercise)}</strong><small>${setCountTxt} · ${prev?`Son: ${prev}`:"İlk kayıt"}</small></div><div class="exhead-actions"><button type="button" class="compact movebtn" title="Yukarı taşı" ${i===0?"disabled":""} onclick="moveExercise(${i},-1,event)">▲</button><button type="button" class="compact movebtn" title="Aşağı taşı" ${i===total-1?"disabled":""} onclick="moveExercise(${i},1,event)">▼</button><span>⌄</span></div></div><div class="exbody">${ex.sets.map((s,j)=>{if(isC)return `<div class="cardiogrid"><div><label>KARDİYO TÜRÜ</label><input type="text" value="${esc(s.cardioType||"")}" placeholder="Bisiklet, eğimli koşu bandı vb." onchange="updateSet(${i},${j},'cardioType',this.value)"></div><div><label>HIZ / YÜK</label><input type="text" value="${esc(s.speed||"")}" placeholder="Hız veya seviye" onchange="updateSet(${i},${j},'speed',this.value)"></div><div><label>SÜRE</label><div class="dkwrap"><input type="number" min="0" value="${esc(s.duration||"")}" placeholder="20" onchange="updateSet(${i},${j},'duration',this.value)"><span>dk</span></div></div></div>`;if(isSS)return `<div class="superset-pair"><div class="small" style="margin-bottom:4px">SUPERSET ${j+1} · 1'er set</div><div class="superset-sub"><div class="superset-name">1. ${esc(parts[0])}</div><div><label>KG</label><input type="number" step=".25" min="0" value="${esc(s.aWeight??"")}" placeholder="kg" onchange="updateSet(${i},${j},'aWeight',this.value)"></div><div><label>TEKRAR</label><input type="number" min="0" value="${esc(s.aReps??"")}" placeholder="tekrar" onchange="updateSet(${i},${j},'aReps',this.value)"></div></div><div class="superset-sub"><div class="superset-name">2. ${esc(parts[1])}</div><div><label>KG</label><input type="number" step=".25" min="0" value="${esc(s.bWeight??"")}" placeholder="kg" onchange="updateSet(${i},${j},'bWeight',this.value)"></div><div><label>TEKRAR</label><input type="number" min="0" value="${esc(s.bReps??"")}" placeholder="tekrar" onchange="updateSet(${i},${j},'bReps',this.value)"></div></div></div>`;return `<div class="setgrid"><div class="setnum">SET ${j+1}</div><div><label>KG</label><input type="number" step=".25" min="0" value="${esc(s.weight)}" placeholder="kg" onchange="updateSet(${i},${j},'weight',this.value)"></div><div><label>TEKRAR</label><input type="number" min="0" value="${esc(s.reps)}" placeholder="tekrar" onchange="updateSet(${i},${j},'reps',this.value)"></div></div>`;}).join("")}<div class="row" style="margin-top:10px"><button class="compact" onclick="addSet(${i})">${isC?"+ Kardiyo ekle":isSS?"+ Superset ekle":"+ Set ekle"}</button><button class="compact" onclick="removeSet(${i})">${isC?"− Son kayıt":"− Son set"}</button><button class="compact danger" onclick="removeExercise(${i})">Hareketi sil</button></div></div></div>`}).join("");}
 function toggleExercise(i){document.getElementById("ex"+i).classList.toggle("open")}
 function updateSet(i,j,k,v){activeSession.exercises[i].sets[j][k]=v}
-function addSet(i){const isC=activeSession.exercises[i].exercise==="Kardiyo";activeSession.exercises[i].sets.push(isC?{cardioType:"",speed:"",duration:""}:{weight:"",reps:""});renderSession()}
+function addSet(i){activeSession.exercises[i].sets.push(makeEmptySet(activeSession.exercises[i].exercise));renderSession()}
 function removeSet(i){if(activeSession.exercises[i].sets.length>1){activeSession.exercises[i].sets.pop();renderSession()}}
 function removeExercise(i){activeSession.exercises.splice(i,1);renderSession()}
 function addExerciseToSession(){let name=prompt("Hareket adını yaz:");if(name&&name.trim()){activeSession.exercises.push({exercise:name.trim(),sets:[{weight:"",reps:""},{weight:"",reps:""}]});renderSession()}}
-function findPrevious(ex,date,sessionName){let found=sessions.filter(s=>s.date<date&&(!sessionName||sessionName==="Serbest Antrenman"||s.name===sessionName)).sort((a,b)=>b.date.localeCompare(a.date)).find(s=>s.exercises.some(e=>e.exercise===ex));if(!found)return "";let e=found.exercises.find(e=>e.exercise===ex);return e.exercise==="Kardiyo"?e.sets.map(fmtCardioSet).filter(Boolean).join(" | "):e.sets.filter(x=>x.weight&&x.reps).map(x=>`${x.weight}kg×${x.reps}`).join(", ")}
-function calcScore(ex){let sets=ex.sets.filter(s=>Number(s.weight)>0&&Number(s.reps)>0);return sets.reduce((sum,s)=>sum+Number(s.weight)*(1+Number(s.reps)/30),0)}
-function saveSession(){if(!activeSession)return;activeSession.date=document.getElementById("sessionDate").value||todayISO();activeSession.exercises=activeSession.exercises.map(e=>e.exercise==="Kardiyo"?({...e,sets:e.sets.filter(s=>(s.cardioType||"").trim()||(s.speed||"").trim()||(s.duration||"").trim()).map(s=>({cardioType:(s.cardioType||"").trim(),speed:(s.speed||"").trim(),duration:(s.duration||"").trim()}))}):({...e,sets:e.sets.filter(s=>s.weight!==""&&s.reps!=="").map(s=>({weight:Number(s.weight),reps:Number(s.reps)}))})).filter(e=>e.sets.length);if(!activeSession.exercises.length){alert("En az bir sete ağırlık ve tekrar girmelisin.");return}let previous=sessions.filter(s=>s.date<activeSession.date&&(activeSession.name==="Serbest Antrenman"||s.name===activeSession.name));let xp=0;activeSession.exercises.forEach(e=>{if(e.exercise==="Kardiyo")return;let prior=[];previous.forEach(s=>s.exercises.filter(p=>p.exercise===e.exercise).forEach(p=>prior.push({date:s.date||'',ex:p})));if(prior.length){let last=prior.sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0].ex;let old=calcScore(last),now=calcScore(e);if(now>old*1.015)xp+=20;else if(now<old*.985)xp-=10;}});activeSession.xp=xp;activeSession.id=Date.now();sessions.push(activeSession);persist();activeSession=null;document.getElementById("session").style.display="none";switchPane("history");alert("Antrenman kaydedildi! XP: "+(xp>=0?"+":"")+xp)}
+function findPrevious(ex,date,sessionName){let found=sessions.filter(s=>s.date<date&&(!sessionName||sessionName==="Serbest Antrenman"||s.name===sessionName)).sort((a,b)=>b.date.localeCompare(a.date)).find(s=>s.exercises.some(e=>e.exercise===ex));if(!found)return "";let e=found.exercises.find(e=>e.exercise===ex);if(e.exercise==="Kardiyo")return e.sets.map(fmtCardioSet).filter(Boolean).join(" | ");if(isSupersetEx(e.exercise)){const p=getSupersetParts(e.exercise);return e.sets.map(x=>`${p[0]}: ${x.aWeight||0}kg×${x.aReps||0} / ${p[1]}: ${x.bWeight||0}kg×${x.bReps||0}`).join(" | ");}return e.sets.filter(x=>x.weight&&x.reps).map(x=>`${x.weight}kg×${x.reps}`).join(", ")}
+function calcScore(ex){if(isSupersetEx(ex.exercise)){return (ex.sets||[]).reduce((sum,s)=>{let v=0;if(Number(s.aWeight)>0&&Number(s.aReps)>0)v+=Number(s.aWeight)*(1+Number(s.aReps)/30);if(Number(s.bWeight)>0&&Number(s.bReps)>0)v+=Number(s.bWeight)*(1+Number(s.bReps)/30);return sum+v;},0);}let sets=ex.sets.filter(s=>Number(s.weight)>0&&Number(s.reps)>0);return sets.reduce((sum,s)=>sum+Number(s.weight)*(1+Number(s.reps)/30),0)}
+function saveSession(){if(!activeSession)return;activeSession.date=document.getElementById("sessionDate").value||todayISO();activeSession.exercises=activeSession.exercises.map(e=>{if(e.exercise==="Kardiyo")return {...e,sets:e.sets.filter(s=>(s.cardioType||"").trim()||(s.speed||"").trim()||(s.duration||"").trim()).map(s=>({cardioType:(s.cardioType||"").trim(),speed:(s.speed||"").trim(),duration:(s.duration||"").trim()}))};if(isSupersetEx(e.exercise))return {...e,sets:e.sets.filter(s=>(s.aWeight!==""&&s.aReps!=="")||(s.bWeight!==""&&s.bReps!=="")).map(s=>({aWeight:s.aWeight===""?"":Number(s.aWeight),aReps:s.aReps===""?"":Number(s.aReps),bWeight:s.bWeight===""?"":Number(s.bWeight),bReps:s.bReps===""?"":Number(s.bReps)}))};return {...e,sets:e.sets.filter(s=>s.weight!==""&&s.reps!=="").map(s=>({weight:Number(s.weight),reps:Number(s.reps)}))};}).filter(e=>e.sets.length);if(!activeSession.exercises.length){alert("En az bir sete ağırlık ve tekrar girmelisin.");return}let previous=sessions.filter(s=>s.date<activeSession.date&&(activeSession.name==="Serbest Antrenman"||s.name===activeSession.name));let xp=0;activeSession.exercises.forEach(e=>{if(e.exercise==="Kardiyo")return;let prior=[];previous.forEach(s=>s.exercises.filter(p=>p.exercise===e.exercise).forEach(p=>prior.push({date:s.date||'',ex:p})));if(prior.length){let last=prior.sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0].ex;let old=calcScore(last),now=calcScore(e);if(now>old*1.015)xp+=20;else if(now<old*.985)xp-=10;}});activeSession.xp=xp;activeSession.id=Date.now();sessions.push(activeSession);persist();activeSession=null;document.getElementById("session").style.display="none";switchPane("history");alert("Antrenman kaydedildi! XP: "+(xp>=0?"+":"")+xp)}
 function cancelSession(){if(confirm("Bu antrenmanı iptal edip girişleri silmek istiyor musun?")){activeSession=null;resetSaveButton();document.getElementById("session").style.display="none"}}
 function renderHistory(){let root=document.getElementById("historyList");root.innerHTML=sessions.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(s=>`<div class="item"><div><strong>${esc(s.name)} · ${s.date}</strong><small>${s.exercises.length} hareket · ${s.exercises.reduce((n,e)=>n+e.sets.length,0)} set</small></div><span class="pill">${s.xp>=0?"+":""}${s.xp||0} XP</span><button class="compact danger" onclick="deleteSession(${s.id})">Sil</button><button class="compact" onclick="viewSession(${s.id})">Aç</button></div>`).join("")||'<p class="small">Henüz antrenman kaydı yok.</p>'}
 function deleteSession(id){if(confirm("Bu antrenmanı kalıcı olarak sil?")){sessions=sessions.filter(s=>s.id!==id);persist()}}
 function viewSession(id){let s=sessions.find(s=>s.id===id);if(!s)return;activeSession=JSON.parse(JSON.stringify(s));openSession();document.getElementById("sessionTitle").textContent=s.name+" · Kayıt";document.querySelector("#session .primary").textContent="Değişiklikleri kaydet";document.querySelector("#session .primary").onclick=()=>updateSession(id);switchPane("home")}
-function updateSession(id){if(!activeSession)return;activeSession.date=document.getElementById("sessionDate").value;activeSession.exercises=activeSession.exercises.map(e=>e.exercise==="Kardiyo"?({...e,sets:e.sets.filter(s=>(s.cardioType||"").trim()||(s.speed||"").trim()||(s.duration||"").trim()).map(s=>({cardioType:(s.cardioType||"").trim(),speed:(s.speed||"").trim(),duration:(s.duration||"").trim()}))}):({...e,sets:e.sets.filter(s=>s.weight!==""&&s.reps!=="").map(s=>({weight:Number(s.weight),reps:Number(s.reps)}))})).filter(e=>e.sets.length);let index=sessions.findIndex(s=>s.id===id);if(index>=0){sessions[index]={...activeSession,id,xp:sessions[index].xp};persist()}activeSession=null;document.getElementById("session").style.display="none";document.querySelector("#session .primary").textContent="Antrenmanı bitir & kaydet";document.querySelector("#session .primary").onclick=saveSession;switchPane("history");}
+function updateSession(id){if(!activeSession)return;activeSession.date=document.getElementById("sessionDate").value;activeSession.exercises=activeSession.exercises.map(e=>{if(e.exercise==="Kardiyo")return {...e,sets:e.sets.filter(s=>(s.cardioType||"").trim()||(s.speed||"").trim()||(s.duration||"").trim()).map(s=>({cardioType:(s.cardioType||"").trim(),speed:(s.speed||"").trim(),duration:(s.duration||"").trim()}))};if(isSupersetEx(e.exercise))return {...e,sets:e.sets.filter(s=>(s.aWeight!==""&&s.aReps!=="")||(s.bWeight!==""&&s.bReps!=="")).map(s=>({aWeight:s.aWeight===""?"":Number(s.aWeight),aReps:s.aReps===""?"":Number(s.aReps),bWeight:s.bWeight===""?"":Number(s.bWeight),bReps:s.bReps===""?"":Number(s.bReps)}))};return {...e,sets:e.sets.filter(s=>s.weight!==""&&s.reps!=="").map(s=>({weight:Number(s.weight),reps:Number(s.reps)}))};}).filter(e=>e.sets.length);let index=sessions.findIndex(s=>s.id===id);if(index>=0){sessions[index]={...activeSession,id,xp:sessions[index].xp};persist()}activeSession=null;document.getElementById("session").style.display="none";document.querySelector("#session .primary").textContent="Antrenmanı bitir & kaydet";document.querySelector("#session .primary").onclick=saveSession;switchPane("history");}
 function renderProgram(){let root=document.getElementById("programList");root.innerHTML=Object.entries(program).map(([name,ex])=>`<div class="item"><div><strong>${name}</strong><small>${ex.map(([x,n])=>`${x} (${n} set)`).join(" · ")}</small></div><span class="pill">${ex.length} hareket</span></div>`).join("")}
 
 function openMeasureForm(kind){if(kind==="weight"){document.getElementById("weightForm").style.display="block";document.getElementById("weightDate").value=todayISO()}else{document.getElementById("bodyForm").style.display="block";document.getElementById("bodyDate").value=todayISO()}}
@@ -485,7 +490,113 @@ function calcLegacyXP(){
   }));
   return xp;
 }
-function renderStats(){let countSets=sessions.reduce((n,s)=>n+s.exercises.reduce((k,e)=>k+e.sets.length,0),0);let legacyxp=calcLegacyXP();let appxp=sessions.reduce((n,s)=>n+(s.xp||0),0);let totalxp=legacyxp+appxp;let prset=new Set();sessions.forEach(s=>s.exercises.forEach(e=>prset.add(e.exercise)));document.getElementById("sessions").textContent=sessions.length;document.getElementById("sets").textContent=countSets;document.getElementById("prs").textContent=prset.size;document.getElementById("xp").textContent=(totalxp>=0?"+":"")+totalxp+" XP";document.getElementById("xpHint").textContent=`1–4. Dönem: +${legacyxp} XP · 5. Dönem: ${appxp>=0?"+":""}${appxp} XP`;const rInfo=getRankInfo(totalxp);const box=document.getElementById("rankBadgeBox");if(box){box.innerHTML=rankCrestSVG(rInfo.curr,"c"+rInfo.idx)+`<div class="rname" style="color:${rInfo.curr.c1}">${rInfo.curr.emoji} ${rInfo.curr.name}</div>`;}}
+function isSkipVal(v){return !v||/^(yok|tatil|hastalık|sınav|bayram|okul|hareket kaydı|—)/i.test(String(v).trim());}
+function classifySplitDay(g){
+  const s=String(g||"").toLowerCase();
+  if(s.includes("push")||s.includes("pazartesi")||s.includes("cuma")||s.includes("itiş"))return "Push";
+  if(s.includes("pull")||s.includes("salı")||s.includes("cumartesi")||s.includes("çekiş"))return "Pull";
+  if(s.includes("leg")||s.includes("çarşamba")||s.includes("bacak"))return "Leg";
+  return "Diğer";
+}
+function normExerciseLabel(name){
+  return String(name||"")
+    .replace(/\(.*?\)/g,"")
+    .replace(/dumbell/gi,"Dumbbell")
+    .replace(/extansion/gi,"Extension")
+    .replace(/\s+/g," ")
+    .trim();
+}
+function countAppExSets(ex){
+  if(!ex||!Array.isArray(ex.sets))return 0;
+  if(ex.exercise==="Kardiyo"){
+    return ex.sets.filter(s=>(s.cardioType&&s.cardioType!=="Yok")||(s.speed&&s.speed!=="Yok")||(s.duration&&s.duration!=="Yok")).length;
+  }
+  if(isSupersetEx(ex.exercise)){
+    return ex.sets.reduce((n,s)=>n+(s.aReps!==""&&s.aWeight!==""?1:0)+(s.bReps!==""&&s.bWeight!==""?1:0),0);
+  }
+  return ex.sets.length;
+}
+function computeAllStats(){
+  const splitAll={Push:0,Pull:0,Leg:0,Diğer:0};
+  const splitApp={Push:0,Pull:0,Leg:0,Diğer:0};
+  const exSets={};
+  let legacyWorkouts=0, legacySets=0;
+  if(typeof LEGACY_ARCHIVE!=="undefined"){
+    LEGACY_ARCHIVE.forEach(entry=>{
+      let hasWork=false;
+      (entry.e||[]).forEach(([rawName,val])=>{
+        if(isSkipVal(val))return;
+        const ms=[...String(val).matchAll(/(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)/gi)];
+        const c=ms.length;
+        if(c>0){
+          hasWork=true;
+          legacySets+=c;
+          const lbl=normExerciseLabel(rawName);
+          if(lbl&&lbl!=="—")exSets[lbl]=(exSets[lbl]||0)+c;
+        }
+      });
+      if(hasWork){
+        legacyWorkouts++;
+        const sp=classifySplitDay(entry.g);
+        splitAll[sp]=(splitAll[sp]||0)+1;
+      }
+    });
+  }
+  let appSets=0;
+  (sessions||[]).forEach(s=>{
+    const sp=classifySplitDay(s.name);
+    splitAll[sp]=(splitAll[sp]||0)+1;
+    splitApp[sp]=(splitApp[sp]||0)+1;
+    (s.exercises||[]).forEach(ex=>{
+      const c=countAppExSets(ex);
+      appSets+=c;
+      if(c>0&&ex.exercise!=="Kardiyo"){
+        if(isSupersetEx(ex.exercise)){
+          const parts=getSupersetParts(ex.exercise);
+          const cA=ex.sets.filter(x=>x.aReps!==""&&x.aWeight!=="").length;
+          const cB=ex.sets.filter(x=>x.bReps!==""&&x.bWeight!=="").length;
+          if(cA>0)exSets[normExerciseLabel(parts[0])]=(exSets[normExerciseLabel(parts[0])]||0)+cA;
+          if(cB>0)exSets[normExerciseLabel(parts[1])]=(exSets[normExerciseLabel(parts[1])]||0)+cB;
+        }else{
+          const lbl=normExerciseLabel(ex.exercise);
+          exSets[lbl]=(exSets[lbl]||0)+c;
+        }
+      }
+    });
+  });
+  const exRanking=Object.entries(exSets).sort((a,b)=>b[1]-a[1]);
+  return {totalWorkouts:legacyWorkouts+sessions.length,appWorkouts:sessions.length,totalSets:legacySets+appSets,appSets,splitAll,splitApp,exRanking};
+}
+function openStatsModal(kind){
+  const st=computeAllStats();
+  const title=document.getElementById("statsModalTitle");
+  const body=document.getElementById("statsModalBody");
+  if(kind==="workouts"){
+    title.textContent="Antrenman Dağılımı (2 Şubat'tan Beri)";
+    const rows=[["İtiş (Push)",st.splitAll.Push,st.splitApp.Push],["Çekiş (Pull)",st.splitAll.Pull,st.splitApp.Pull],["Bacak (Leg)",st.splitAll.Leg,st.splitApp.Leg]];
+    if(st.splitAll["Diğer"]>0)rows.push(["Serbest / Diğer",st.splitAll["Diğer"],st.splitApp["Diğer"]]);
+    body.innerHTML=`<div class="measuregrid" style="margin-bottom:12px"><div class="measurecard"><div class="label">TOPLAM ANTRENMAN</div><strong>${st.totalWorkouts}</strong><small class="small">2 Şubat'tan beri</small></div><div class="measurecard"><div class="label">UYGULAMADAKİ (5. DÖNEM)</div><strong>${st.appWorkouts}</strong><small class="small">Uygulamaya girilenler</small></div></div>`
+      +rows.map(([lbl,allC,appC])=>`<div class="item"><div><strong>${esc(lbl)}</strong><small>Uygulamada: ${appC} idman</small></div><span class="pill" style="color:var(--accent);border-color:#3e5631">${allC} idman</span></div>`).join("");
+  }else{
+    title.textContent="Hareket Bazlı Set Sayıları (Çoktan Aza)";
+    body.innerHTML=`<div class="measuregrid" style="margin-bottom:12px"><div class="measurecard"><div class="label">TOPLAM SET</div><strong>${st.totalSets}</strong><small class="small">2 Şubat'tan beri</small></div><div class="measurecard"><div class="label">UYGULAMADAKİ (5. DÖNEM)</div><strong>${st.appSets}</strong><small class="small">Uygulamaya girilenler</small></div></div>`
+      +(st.exRanking.length?st.exRanking.map(([name,cnt],idx)=>`<div class="item"><div><strong>${idx+1}. ${esc(name)}</strong></div><span class="pill">${cnt} set</span></div>`).join(""):'<p class="small">Henüz set kaydı yok.</p>');
+  }
+  document.getElementById("statsModal").classList.add("open");
+}
+function closeStatsModal(){document.getElementById("statsModal").classList.remove("open");}
+function renderStats(){
+  const st=computeAllStats();
+  let legacyxp=calcLegacyXP();let appxp=sessions.reduce((n,s)=>n+(s.xp||0),0);let totalxp=legacyxp+appxp;
+  document.getElementById("sessions").textContent=st.totalWorkouts;
+  const sSub=document.getElementById("sessionsSub");if(sSub)sSub.textContent="Uygulamada: "+st.appWorkouts;
+  document.getElementById("sets").textContent=st.totalSets;
+  const setSub=document.getElementById("setsSub");if(setSub)setSub.textContent="Uygulamada: "+st.appSets;
+  document.getElementById("xp").textContent=(totalxp>=0?"+":"")+totalxp+" XP";
+  document.getElementById("xpHint").textContent=`1–4. Dönem: +${legacyxp} XP · 5. Dönem: ${appxp>=0?"+":""}${appxp} XP`;
+  const rInfo=getRankInfo(totalxp);const box=document.getElementById("rankBadgeBox");
+  if(box){box.innerHTML=rankCrestSVG(rInfo.curr,"c"+rInfo.idx)+`<div class="rname" style="color:${rInfo.curr.c1}">${rInfo.curr.emoji} ${rInfo.curr.name}</div>`;}
+}
 function saveProfile(){let p={};["age","height","bodyweight","chest","waist","shoulders","arm","forearm","thigh","calf","neck"].forEach(id=>p[id]=document.getElementById(id).value);profile=p;localStorage.setItem("gymrank_profile",JSON.stringify(profile));cloudSave();document.getElementById("profileMsg").innerHTML='<p class="message">Profil kaydedildi.</p>'}
 function loadProfile(){Object.keys(profile).forEach(k=>{if(document.getElementById(k))document.getElementById(k).value=profile[k]})}
 function exportData(){let blob=new Blob([JSON.stringify({sessions,profile,program,weighIns,bodyMeasures},null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="gymrank-backup.json";a.click();URL.revokeObjectURL(a.href)}
@@ -507,7 +618,7 @@ function getArchiveAll(){
     d:fmtDateTR(s.date),
     s:s.date||"0000-00-00",
     g:s.name||"Antrenman",
-    e:(s.exercises||[]).map(ex=>[ex.exercise,ex.exercise==="Kardiyo"?((ex.sets||[]).map(fmtCardioSet).filter(Boolean).join(" | ")||"—"):((ex.sets||[]).map(x=>`${x.reps}x${x.weight}`).join("-")||"—")])
+    e:(s.exercises||[]).map(ex=>[ex.exercise,ex.exercise==="Kardiyo"?((ex.sets||[]).map(fmtCardioSet).filter(Boolean).join(" | ")||"—"):isSupersetEx(ex.exercise)?((ex.sets||[]).map(x=>`${x.aReps||0}x${x.aWeight||0}/${x.bReps||0}x${x.bWeight||0}`).join("-")||"—"):((ex.sets||[]).map(x=>`${x.reps}x${x.weight}`).join("-")||"—")])
   }));
   P5_EXTRA_ENTRIES.forEach(extra=>{
     if(!appEntries.some(x=>x.s===extra.s&&x.g===extra.g))appEntries.push(extra);
@@ -730,9 +841,15 @@ function computeBodyRegions(){
   sessSorted.forEach(s=>{
     (s.exercises||[]).forEach(ex=>{
       (ex.sets||[]).forEach(st=>{
-        const kg=parseFloat(st.kg);
-        const reps=parseFloat(st.reps);
-        recordSet(s.date||"",ex.exercise,kg,reps);
+        if(isSupersetEx(ex.exercise)){
+          const parts=getSupersetParts(ex.exercise);
+          recordSet(s.date||"",parts[0],parseFloat(st.aWeight),parseFloat(st.aReps));
+          recordSet(s.date||"",parts[1],parseFloat(st.bWeight),parseFloat(st.bReps));
+        }else{
+          const kg=parseFloat(st.weight??st.kg);
+          const reps=parseFloat(st.reps);
+          recordSet(s.date||"",ex.exercise,kg,reps);
+        }
       });
     });
   });
