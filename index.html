@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GYM RANK | Training Log</title>
+<style>
+:root{--bg:#0a0c10;--panel:#141922;--panel2:#1b222d;--line:#2a3545;--text:#edf2f8;--muted:#9ba8bb;--accent:#b8f35a;--good:#6be1a3;--bad:#ff6f83;--blue:#83b7ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{max-width:1050px;margin:auto;padding:24px 18px 12px;display:flex;justify-content:space-between;align-items:center}.logo{font-size:22px;font-weight:950;letter-spacing:2px}.logo span{color:var(--accent)}
+main{max-width:1050px;margin:auto;padding:0 16px 48px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:12px}.hero{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rankcard{background:linear-gradient(130deg,#1b2818,#141922);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:14px;transition:border-color .15s}
+.rankcard:hover{border-color:var(--accent)}
+.rank-info{flex:1;min-width:0}
+.rank-emblem{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:86px;padding:8px 10px;border-radius:13px;background:#0e131a;border:1px solid var(--line);text-align:center}
+.rank-emblem svg{width:46px;height:46px;display:block}
+.rank-emblem .rname{font-size:12px;font-weight:800;margin-top:4px;letter-spacing:.4px}
+.rankmodal-overlay{position:fixed;inset:0;background:rgba(4,6,9,.85);z-index:9998;display:none;align-items:center;justify-content:center;padding:16px}
+.rankmodal-overlay.open{display:flex}
+.rankmodal{width:min(540px,100%);max-height:88vh;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 20px 70px #000a}
+.rankprog-bar{height:10px;border-radius:999px;background:#0c1118;border:1px solid var(--line);overflow:hidden;margin:8px 0}
+.rankprog-fill{height:100%;background:linear-gradient(90deg,var(--accent),#6be1a3);border-radius:999px;transition:width .25s}
+.rank-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);margin:6px 0}
+.rank-row.current{border-color:var(--accent);background:#19221a}
+.rank-row.locked{opacity:.62}
+.rank-row-left{display:flex;align-items:center;gap:10px}
+.rank-row-left svg{width:32px;height:32px;flex-shrink:0}
+.label{font-size:11px;letter-spacing:1.2px;color:var(--muted);font-weight:750}.rank{font-size:34px;font-weight:900;color:var(--accent);margin:4px 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stats strong{display:block;font-size:22px;margin-top:3px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.tab,button{border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:11px 13px;cursor:pointer;font-weight:700}.tab.active{border-color:var(--accent);color:var(--accent)}button.primary{background:var(--accent);color:#10160a;border:0}.tabpane{display:none}.tabpane.active{display:block}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}input,select{background:#0c1118;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:11px;width:100%;outline:0}input:focus,select:focus{border-color:var(--accent)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1;min-width:130px}.small{color:var(--muted);font-size:12px}
+.workoutGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.workoutBtn{min-height:86px;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px}.workoutBtn strong{display:block;font-size:16px}.workoutBtn small{color:var(--muted)}
+.exercise{border:1px solid var(--line);background:var(--panel2);border-radius:12px;margin:9px 0;overflow:hidden}.exhead{display:flex;align-items:center;justify-content:space-between;padding:12px;gap:10px;cursor:pointer}.exhead strong{display:block}.exhead small{color:var(--muted)}.exbody{padding:0 12px 12px;display:none}.exercise.open .exbody{display:block}.setgrid{display:grid;grid-template-columns:40px 1fr 1fr;gap:7px;align-items:center;margin-top:8px}.setgrid .setnum{font-size:12px;color:var(--muted);text-align:center}.setgrid input{padding:10px}.prev{font-size:11px;color:var(--muted);margin:3px 0 8px}.prchip{font-size:11px;color:var(--accent);border:1px solid #3e5631;border-radius:7px;padding:4px 7px}
+.sessionHead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.sessionControls{display:flex;gap:8px;align-items:center}.sessionControls input{width:auto;min-width:140px}
+.item{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:12px;display:flex;justify-content:space-between;gap:10px;align-items:center;margin:8px 0}.item small{display:block;color:var(--muted);margin-top:3px}.pill{font-size:12px;border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+.library{display:grid;grid-template-columns:1fr 1fr;gap:8px}.libitem{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+button.danger{color:var(--bad)}button.compact{padding:7px 9px;font-size:12px}.message{padding:10px;background:#19221a;border:1px solid #3c5933;border-radius:10px;color:var(--good);font-size:13px}
+@media(max-width:650px){.hero{grid-template-columns:1fr}.workoutGrid{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(3,1fr)}.library{grid-template-columns:1fr}.sessionControls{width:100%}.sessionControls input{flex:1}}
+
+.measuregrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.measurehero{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.measurecard{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.measurecard strong{font-size:23px}
+.measuretable{overflow-x:auto}
+.measuretable table{width:100%;border-collapse:collapse;min-width:540px}
+.measuretable th,.measuretable td{padding:9px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
+.measuretable th{color:var(--muted)}
+.delta-pos{color:var(--good)}.delta-neg{color:var(--bad)}
+@media(max-width:650px){.measuregrid{grid-template-columns:1fr}}
+
+.authwrap{max-width:1050px;margin:0 auto;padding:0 16px 12px;display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap}
+.authstatus{font-size:12px;color:var(--muted)}.authbtn{padding:8px 11px;font-size:13px}
+.authoverlay{position:fixed;inset:0;background:rgba(4,6,9,.92);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px}
+.authbox{width:min(440px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 20px 70px #0008}
+.authbox h2{margin:0 0 8px}.authbox .small{margin-bottom:14px}.authbox label{margin-top:10px}.authbox input{margin-bottom:8px}.authmsg{font-size:13px;line-height:1.5;margin-top:12px;color:var(--good)}.authmsg.error{color:var(--bad)}
+
+
+.period-badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:7px;border:1px solid var(--line);background:var(--panel);white-space:nowrap}
+.period-badge.p5{border-color:#3e5631;color:var(--accent);background:#19221a}
+.pillrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+.pickbtn{border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:9px 12px;cursor:pointer;font-weight:700;font-size:13px}
+.pickbtn.active{border-color:var(--accent);color:var(--accent);background:#19221a}
+.dategrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:8px}
+.datecard{text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;cursor:pointer;transition:border-color .15s}
+.datecard:hover{border-color:#4b5d75}
+.datecard.active{border-color:var(--accent);background:#19221a}
+.datecard strong{display:block;font-size:14px;color:var(--text)}
+.datecard.active strong{color:var(--accent)}
+.datecard small{display:block;color:var(--muted);font-size:11px;margin-top:4px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.archivetable table{min-width:460px}
+.archivetable td{vertical-align:top}
+
+
+.cardiogrid{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:7px;align-items:end;margin-top:8px}
+.dkwrap{display:flex;align-items:center;gap:6px}
+.dkwrap span{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
+@media(max-width:650px){.cardiogrid{grid-template-columns:1fr}}
+
+.bodylayout{display:grid;grid-template-columns:minmax(300px,430px) 1fr;gap:16px;align-items:start}
+@media(max-width:860px){.bodylayout{grid-template-columns:1fr}}
+.body-svg-box{background:#12161f;border:1px solid #262c3a;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.body-views{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}
+.body-view-wrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+.body-view-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.body-svg{width:100%;max-width:190px;height:auto;display:block}
+.muscle-part{cursor:pointer;transition:filter .18s ease,opacity .18s ease,stroke-width .18s ease;stroke:#0e1015;stroke-width:1.4}
+.muscle-part:hover{filter:brightness(1.22);stroke:#fff;stroke-width:1.8}
+.muscle-part.active{filter:brightness(1.28) drop-shadow(0 0 6px rgba(198,241,53,.45));stroke:#c6f135;stroke-width:2.1}
+.legend-row{display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid #222938}
+.legend-chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:3px 8px;border-radius:999px;background:#181d28;border:1px solid #273042;color:var(--ink)}
+.legend-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.body-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+@media(max-width:650px){.body-summary{grid-template-columns:1fr}}
+.body-sum-card{background:#12161f;border:1px solid #252c3b;border-radius:10px;padding:10px 12px}
+.body-sum-lbl{font-size:11px;color:var(--muted);margin-bottom:3px}
+.body-sum-val{font-size:14px;font-weight:700}
+.region-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.region-card{background:#12161f;border:1px solid #262c3a;border-radius:11px;padding:12px;cursor:pointer;transition:border-color .16s ease,transform .12s ease}
+.region-card:hover{border-color:#44506a}
+.region-card.active{border-color:var(--accent);box-shadow:0 0 0 1px rgba(198,241,53,.35)}
+.region-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.region-name{font-weight:700;font-size:14px}
+.region-badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;color:#0b0e14}
+.region-bar{height:7px;background:#1e2432;border-radius:999px;overflow:hidden;margin:6px 0 8px}
+.region-fill{height:100%;border-radius:999px;transition:width .3s ease}
+.region-meta{font-size:12px;color:var(--muted);margin-bottom:6px;line-height:1.45}
+.region-comment{font-size:12.5px;color:var(--ink);line-height:1.45;background:#171c27;border-radius:8px;padding:8px 10px;border-left:3px solid #2e374b}
+
+</style>
+</head>
+<body>
+<header><div class="logo">GYM<span>RANK</span></div><span class="small">6 gün · Pazar off</span></header>
+<div class="authwrap"><span id="cloudStatus" class="authstatus">Bulut bağlantısı hazırlanıyor…</span><button id="signOutBtn" class="authbtn" style="display:none" onclick="cloudSignOut()">Çıkış yap</button></div>
+<div id="authOverlay" class="authoverlay"><div class="authbox"><h2>GYM<span style="color:var(--accent)">RANK</span></h2><div class="small">Kişisel hesabınla giriş yap. Verilerin cihazlar arasında eşitlenir.</div><label>E-posta</label><input id="authEmail" type="email" autocomplete="email" placeholder="E-posta adresin"><label>Şifre</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="En az 6 karakter"><div class="row"><button class="primary" onclick="cloudSignIn()">Giriş yap</button><button onclick="cloudSignUp()">Hesap oluştur</button></div><div id="authMessage" class="authmsg"></div></div></div>
+<div id="rankModal" class="rankmodal-overlay" onclick="if(event.target===this)closeRankModal()"><div class="rankmodal"><div class="measurehero" style="margin-bottom:12px"><h3 style="margin:0">Rütbe & Gelişim Yolculuğu</h3><button class="compact" onclick="closeRankModal()">Kapat</button></div><div id="rankModalBody"></div></div></div>
+<main>
+<div class="hero">
+ <div class="card rankcard" onclick="openRankModal()"><div class="rank-info"><div class="label">GELİŞİM XP</div><div class="rank" id="xp">0 XP</div><div class="small" id="xpHint">Antrenmanlarını kaydettikçe gelişim takibi burada.</div><div class="small" style="margin-top:4px;color:var(--accent)">Rütbe detayları için tıkla →</div></div><div class="rank-emblem" id="rankBadgeBox"></div></div>
+ <div class="card stats"><div><div class="label">ANTRENMAN</div><strong id="sessions">0</strong></div><div><div class="label">SET</div><strong id="sets">0</strong></div><div><div class="label">PR</div><strong id="prs">0</strong></div></div>
+</div>
+<div class="tabs">
+<button class="tab active" data-pane="home">Yeni antrenman</button><button class="tab" data-pane="history">Geçmiş</button><button class="tab" data-pane="archive">Dönem Tablosu</button><button class="tab" data-pane="body">Vücudum</button><button class="tab" data-pane="program">Programım</button><button class="tab" data-pane="measure">Kilo & ölçüler</button><button class="tab" data-pane="profile">Profil & yedek</button>
+</div>
+<div class="tabpane active" id="home">
+<div class="card"><h3>Antrenman seç</h3><div class="workoutGrid">
+<button class="workoutBtn" onclick="startTemplate('Push 1')"><strong>Push 1</strong><small>Pazartesi</small></button>
+<button class="workoutBtn" onclick="startTemplate('Pull 1')"><strong>Pull 1</strong><small>Salı</small></button>
+<button class="workoutBtn" onclick="startTemplate('Leg 1')"><strong>Leg 1</strong><small>Çarşamba</small></button>
+<button class="workoutBtn" onclick="startTemplate('Push 2')"><strong>Push 2</strong><small>Perşembe</small></button>
+<button class="workoutBtn" onclick="startTemplate('Pull 2')"><strong>Pull 2</strong><small>Cuma</small></button>
+<button class="workoutBtn" onclick="startTemplate('Leg 2')"><strong>Leg 2</strong><small>Cumartesi</small></button>
+</div><div class="row" style="margin-top:10px"><button class="primary" onclick="startFree()">+ Serbest antrenman</button></div></div>
+<div class="card" id="session" style="display:none">
+<div class="sessionHead"><div><h3 id="sessionTitle" style="margin:0 0 4px">Antrenman</h3><span class="small" id="sessionSubtitle">Set kayıtlarını gir</span></div><div class="sessionControls"><input type="date" id="sessionDate"><button class="primary" onclick="saveSession()">Antrenmanı bitir & kaydet</button></div></div>
+<div id="sessionExercises"></div>
+<div class="row"><button onclick="addExerciseToSession()">+ Hareket ekle</button><button class="danger" onclick="cancelSession()">Antrenmanı iptal et</button></div>
+</div>
+</div>
+<div class="tabpane" id="history"><div class="card"><h3>Kaydedilmiş antrenmanlar</h3><div id="historyList"></div></div></div>
+<div class="tabpane" id="body">
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+<div><h3 style="margin:0 0 4px">Vücut Güç Haritası</h3><div class="small">Tüm dönem ve güncel antrenman kayıtlarındaki ağırlık ve tekrarlara göre bölgesel güç analizi.</div></div>
+<div class="small" id="bodyBwBadge"></div>
+</div>
+<div class="body-summary" id="bodyMapSummary"></div>
+<div class="bodylayout">
+<div class="body-svg-box">
+<div class="body-views">
+<div class="body-view-wrap">
+<div class="body-view-label">Ön Görünüm</div>
+<svg class="body-svg" viewBox="0 0 200 410" xmlns="http://www.w3.org/2000/svg" aria-label="Ön vücut güç haritası">
+  <!-- Silhouette Base -->
+  <circle cx="100" cy="30" r="18" fill="#1e2432" stroke="#2c3548" stroke-width="1.5"/>
+  <path d="M88 46 L112 46 L118 62 L82 62 Z" fill="#1e2432"/>
+  <path d="M52 68 L148 68 L142 195 L58 195 Z" fill="#181d28" stroke="#273042" stroke-width="1.2"/>
+  <path d="M62 195 L138 195 L134 228 L104 228 L100 212 L96 228 L66 228 Z" fill="#181d28" stroke="#273042" stroke-width="1.2"/>
+  <!-- Forearms & Hands -->
+  <path d="M36 144 L48 144 L44 205 L32 205 Z" fill="#1d2331" stroke="#2a3346" stroke-width="1.1"/>
+  <path d="M152 144 L164 144 L168 205 L156 205 Z" fill="#1d2331" stroke="#2a3346" stroke-width="1.1"/>
+  <!-- Knees & Shins -->
+  <path d="M66 312 L94 312 L90 388 L72 388 Z" fill="#1d2331" stroke="#2a3346" stroke-width="1.1"/>
+  <path d="M106 312 L134 312 L128 388 L110 388 Z" fill="#1d2331" stroke="#2a3346" stroke-width="1.1"/>
+
+  <!-- Shoulders (Front Delts) -->
+  <path class="muscle-part" data-region="shoulders" d="M52 68 Q34 72 34 94 L50 98 L58 78 Z"/>
+  <path class="muscle-part" data-region="shoulders" d="M148 68 Q166 72 166 94 L150 98 L142 78 Z"/>
+
+  <!-- Chest (Pecs) -->
+  <path class="muscle-part" data-region="chest" d="M60 72 L98 74 L98 112 Q78 116 58 104 Z"/>
+  <path class="muscle-part" data-region="chest" d="M140 72 L102 74 L102 112 Q122 116 142 104 Z"/>
+
+  <!-- Biceps -->
+  <path class="muscle-part" data-region="biceps" d="M34 96 L50 99 L48 142 L34 142 Z"/>
+  <path class="muscle-part" data-region="biceps" d="M166 96 L150 99 L152 142 L166 142 Z"/>
+
+  <!-- Core (Abs & Obliques) -->
+  <path class="muscle-part" data-region="core" d="M80 116 L120 116 L116 192 L84 192 Z"/>
+  <path class="muscle-part" data-region="core" d="M62 114 L77 118 L81 188 L64 182 Z"/>
+  <path class="muscle-part" data-region="core" d="M138 114 L123 118 L119 188 L136 182 Z"/>
+
+  <!-- Quads -->
+  <path class="muscle-part" data-region="quads" d="M62 222 L96 226 L94 310 L66 310 Z"/>
+  <path class="muscle-part" data-region="quads" d="M138 222 L104 226 L106 310 L134 310 Z"/>
+</svg>
+</div>
+<div class="body-view-wrap">
+<div class="body-view-label">Arka Görünüm</div>
+<svg class="body-svg" viewBox="0 0 200 410" xmlns="http://www.w3.org/2000/svg" aria-label="Arka vücut güç haritası">
+  <!-- Silhouette Base -->
+  <circle cx="100" cy="30" r="18" fill="#1e2432" stroke="#2c3548" stroke-width="1.5"/>
+  <path d="M86 46 L114 46 L122 64 L78 64 Z" fill="#1e2432"/>
+  <path d="M52 68 L148 68 L140 198 L60 198 Z" fill="#181d28" stroke="#273042" stroke-width="1.2"/>
+  <!-- Forearms -->
+  <path d="M36 144 L48 144 L44 205 L32 205 Z" fill="#1d2331" stroke="#2a3346" stroke-width="1.1"/>
+  <path d="M152 144 L164 144 L168 205 L156 205 Z" fill="#1d2331" stroke="#2a3346" stroke-width="1.1"/>
+  <!-- Lower Back / Lumbar -->
+  <path d="M84 152 L116 152 L114 194 L86 194 Z" fill="#1d2331" stroke="#2a3346" stroke-width="1"/>
+
+  <!-- Shoulders & Traps -->
+  <path class="muscle-part" data-region="shoulders" d="M74 62 L126 62 L100 84 Z"/>
+  <path class="muscle-part" data-region="shoulders" d="M52 68 Q34 72 34 94 L50 98 L60 76 Z"/>
+  <path class="muscle-part" data-region="shoulders" d="M148 68 Q166 72 166 94 L150 98 L140 76 Z"/>
+
+  <!-- Back (Lats & Mid Back) -->
+  <path class="muscle-part" data-region="back" d="M60 76 L98 84 L98 152 L66 148 Z"/>
+  <path class="muscle-part" data-region="back" d="M140 76 L102 84 L102 152 L134 148 Z"/>
+
+  <!-- Triceps -->
+  <path class="muscle-part" data-region="triceps" d="M34 96 L50 99 L48 142 L34 142 Z"/>
+  <path class="muscle-part" data-region="triceps" d="M166 96 L150 99 L152 142 L166 142 Z"/>
+
+  <!-- Posterior Chain (Glutes, Hamstrings, Calves) -->
+  <path class="muscle-part" data-region="posterior" d="M62 196 L99 196 L96 236 L64 232 Z"/>
+  <path class="muscle-part" data-region="posterior" d="M138 196 L101 196 L104 236 L136 232 Z"/>
+  <path class="muscle-part" data-region="posterior" d="M65 238 L95 238 L92 310 L68 310 Z"/>
+  <path class="muscle-part" data-region="posterior" d="M135 238 L105 238 L108 310 L132 310 Z"/>
+  <path class="muscle-part" data-region="posterior" d="M68 320 L92 320 L88 384 L72 384 Z"/>
+  <path class="muscle-part" data-region="posterior" d="M132 320 L108 320 L112 384 L128 384 Z"/>
+</svg>
+</div>
+</div>
+<div class="legend-row" id="bodyLegend"></div>
+</div>
+<div>
+<div class="region-list" id="bodyRegionsList"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="tabpane" id="archive">
+<div class="card">
+<h3 style="margin:0 0 4px">Dönem Tablosu</h3>
+<div class="small">Önce dönem, sonra gün seç; alttaki önizlemelerden tarihe tıklayıp o günkü idmanı gör.</div>
+<div style="margin-top:14px"><div class="label">1. DÖNEM SEÇ</div><div id="archivePeriodPills" class="pillrow"></div></div>
+<div><div class="label">2. GÜN SEÇ</div><div id="archiveDayPills" class="pillrow"></div></div>
+<div><div class="measurehero" style="margin-top:4px"><div class="label" style="margin:0">3. TARİH SEÇ (ÖNİZLEME)</div><select id="archiveDateSort" onchange="selectArchiveSort(this.value)" style="width:auto;padding:6px 10px;font-size:12px"><option value="desc">Yeniden eskiye</option><option value="asc">Eskiden yeniye</option></select></div><div id="archiveDateCards" class="dategrid"></div></div>
+</div>
+<div class="card" id="archiveDetail" style="display:none"></div>
+</div>
+<div class="tabpane" id="program"><div class="card"><h3>Hazır programın</h3><div class="small">Setler hazır. Kayıt sırasında ağırlık ve tekrar alanları boş bırakılır.</div><div id="programList"></div></div></div>
+
+<div class="tabpane" id="measure">
+<div class="card">
+<div class="measurehero"><div><h3 style="margin:0">Kilo takibi</h3><span class="small">İstediğin gün tartıl, her kayıt ayrı tutulur.</span></div><button class="primary" onclick="openMeasureForm('weight')">+ Kilo ekle</button></div>
+<div id="weightSummary" class="measuregrid" style="margin-top:12px"></div>
+<div class="row" style="margin-top:10px"><button onclick="showWeightDetail()">Detayları görüntüle</button><button class="compact" onclick="hideWeightDetail()">Detayı kapat</button></div>
+<div id="weightDetail" style="display:none;margin-top:12px"></div>
+<div id="weightForm" style="display:none;margin-top:12px" class="measurecard"><div class="row"><div><label>Tarih</label><input type="date" id="weightDate"></div><div><label>Kilo (kg)</label><input type="number" step="0.01" id="weightValue" placeholder="örn. 83.95"></div><div><label>Not (isteğe bağlı)</label><input id="weightNote" placeholder="Sabah aç, akşam vb."></div><button class="primary" onclick="saveWeight()">Kaydet</button></div></div>
+</div>
+<div class="card">
+<div class="measurehero"><div><h3 style="margin:0">Vücut ölçüleri</h3><span class="small">İsteğe bağlı, ölçtüğün zaman ekle. cm olarak tutulur.</span></div><button class="primary" onclick="openMeasureForm('body')">+ Ölçü ekle</button></div>
+<div id="bodySummary" class="measuregrid" style="margin-top:12px"></div>
+<div class="row" style="margin-top:10px"><button onclick="showBodyDetail()">Detayları görüntüle</button><button class="compact" onclick="hideBodyDetail()">Detayı kapat</button></div>
+<div id="bodyDetail" style="display:none;margin-top:12px"></div>
+<div id="bodyForm" style="display:none;margin-top:12px" class="measurecard"><div class="row"><div><label>Tarih</label><input type="date" id="bodyDate"></div><div><label>Ölçüm (cm)</label><select id="bodyType"><option value="chest">Göğüs</option><option value="waist">Bel</option><option value="shoulders">Omuz</option><option value="arm">Kol</option><option value="forearm">Ön kol</option><option value="thigh">Uyluk</option><option value="calf">Baldır</option><option value="neck">Boyun</option></select></div><div><label>Değer (cm)</label><input type="number" step="0.1" id="bodyValue" placeholder="cm"></div><div><label>Not (isteğe bağlı)</label><input id="bodyNote" placeholder="Sağ/sol kol vb."></div><button class="primary" onclick="saveBodyMeasure()">Kaydet</button></div></div>
+</div>
+</div>
+<div class="tabpane" id="profile"><div class="card"><h3>Profil & vücut ölçüleri (isteğe bağlı)</h3><div class="row">
+<div><label>Yaş</label><input type="number" id="age" placeholder="Yaş"></div><div><label>Boy (cm)</label><input type="number" id="height" placeholder="Boy"></div><div><label>Vücut ağırlığı (kg)</label><input type="number" step=".1" id="bodyweight" placeholder="Kilo"></div>
+</div><hr><div class="row"><div><label>Göğüs (cm)</label><input id="chest" placeholder="İsteğe bağlı"></div><div><label>Bel (cm)</label><input id="waist" placeholder="İsteğe bağlı"></div><div><label>Omuz (cm)</label><input id="shoulders" placeholder="İsteğe bağlı"></div><div><label>Kol (cm)</label><input id="arm" placeholder="İsteğe bağlı"></div><div><label>Ön kol (cm)</label><input id="forearm" placeholder="İsteğe bağlı"></div><div><label>Uyluk (cm)</label><input id="thigh" placeholder="İsteğe bağlı"></div><div><label>Baldır (cm)</label><input id="calf" placeholder="İsteğe bağlı"></div><div><label>Boyun (cm)</label><input id="neck" placeholder="İsteğe bağlı"></div></div><button class="primary" style="margin-top:12px" onclick="saveProfile()">Profili kaydet</button><div id="profileMsg"></div></div>
+<div class="card"><h3>Veri yedekleme</h3><div class="row"><button onclick="exportData()">JSON yedek indir</button><div><label>Yedeği geri yükle</label><input type="file" accept=".json,application/json" id="importFile"></div><button onclick="importData()">İçe aktar</button></div><hr><button class="danger" onclick="resetData()">Bütün verileri sıfırla</button><p class="small">Veriler bu tarayıcıda tutulur. Yedek almak cihaz değiştirirken önemlidir.</p></div>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const program={
+"Push 1":[["Incline Dumbbell Press",2],["Chest Press Machine",2],["Pec Deck Fly",2],["Cable Lateral Raise (behind-body)",2],["Cable Lateral Raise (standard)",3],["Shoulder Press Machine",2],["Rear Delt Fly",3],["Triceps Pushdown",2],["Cable Overhead Triceps Extension",2],["Kardiyo",1]],
+"Pull 1":[["Chest-Supported Dumbbell Row",2],["Lat Pulldown (medium neutral grip)",2],["V-Bar Cable Row",2],["Incline Dumbbell Curl",2],["Cable Curl",2],["Hammer Curl + EZ Reverse Curl (superset)",1],["Kardiyo",1]],
+"Leg 1":[["Hack Squat",2],["Leg Extension",2],["Leg Curl",2],["Hip Thrust",3],["Calf Raise",3],["Cable Crunch",3],["Oblique Extension",2],["Leg Raise",2]],
+"Push 2":[["Shoulder Press Machine",2],["Dumbbell Lateral Raise",3],["15° Dumbbell Chest Press",2],["Incline Chest Press Machine",2],["Pec Deck Fly",2],["Triceps Pushdown",2],["Overhead Triceps Extension",3],["Smith Machine Barbell Shrug",3],["Kardiyo",1]],
+"Pull 2":[["Lat Pulldown (medium neutral grip)",2],["V-Bar Row (unsupported)",2],["Wide-Grip Cable Row",3],["Dumbbell Curl",2],["Hammer Curl + EZ Reverse Curl (failure superset)",1],["Kardiyo",1]],
+"Leg 2":[["Leg Press",2],["Leg Extension",2],["Romanian Deadlift",2],["Leg Curl",2],["Calf Raise",3],["Cable Crunch",3],["Oblique Extension",2],["Leg Raise",2]]
+};
+const SUPABASE_URL="https://qqpxqmmggecpekfcyoxy.supabase.co";
+const SUPABASE_KEY="sb_publishable_zhRi22QTy8Mq0XQRZ1ftow_xUlYXbRW";
+let supabaseClient=null, cloudReady=false, cloudBusy=false, cloudPending=false, cloudTimer=null, cloudUser=null;
+function cloudStatus(msg,isError=false){let el=document.getElementById("cloudStatus");if(el){el.textContent=msg;el.style.color=isError?"var(--bad)":"var(--muted)"}}
+function cloudMessage(msg,isError=false){let el=document.getElementById("authMessage");if(el){el.textContent=msg;el.className="authmsg"+(isError?" error":"")}}
+function appData(){return {sessions,profile,program,weighIns,bodyMeasures}}
+function localHasData(){return sessions.length>0||weighIns.length>0||bodyMeasures.length>0||Object.keys(profile||{}).length>0}
+
+
+const LEGACY_WEIGHTS=[
+  {id:2026020201,date:"2026-02-02",weight:78.45,note:"Sabah aç"},
+  {id:2026090701,date:"2026-09-07",weight:81.45,note:"Sabah aç"},
+  {id:2026091301,date:"2026-09-13",weight:81.75,note:"Sabah aç"},
+  {id:2026091501,date:"2026-09-15",weight:81.75,note:"Sabah aç"},
+  {id:2026091601,date:"2026-09-16",weight:82.20,note:"Sabah aç"},
+  {id:2026092001,date:"2026-09-20",weight:82.25,note:"Sabah aç"},
+  {id:2026092201,date:"2026-09-22",weight:82.60,note:"Sabah aç"},
+  {id:2026092701,date:"2026-09-27",weight:83.05,note:"Sabah aç"},
+  {id:2026092801,date:"2026-09-28",weight:83.10,note:"Sabah aç"},
+  {id:2026100401,date:"2026-10-04",weight:83.50,note:"Sabah aç"},
+  {id:2026100501,date:"2026-10-05",weight:83.55,note:"Sabah aç"},
+  {id:2026100901,date:"2026-10-09",weight:83.70,note:"Sabah aç"},
+  {id:2026101101,date:"2026-10-11",weight:84.05,note:"Sabah aç"},
+  {id:2026101201,date:"2026-10-12",weight:84.10,note:"Sabah aç"},
+  {id:2026101501,date:"2026-10-15",weight:84.35,note:"Sabah aç"},
+  {id:2026101801,date:"2026-10-18",weight:84.10,note:"Sabah aç"},
+  {id:2026101901,date:"2026-10-19",weight:84.10,note:"Sabah aç"},
+  {id:2026102501,date:"2026-10-25",weight:83.55,note:"Sabah aç"},
+  {id:2026102601,date:"2026-10-26",weight:83.45,note:"Sabah aç"},
+  {id:2026103101,date:"2026-10-31",weight:84.05,note:"Sabah aç"},
+  {id:2026110101,date:"2026-11-01",weight:84.05,note:"Sabah aç"},
+  {id:2026110201,date:"2026-11-02",weight:84.05,note:"Sabah aç"},
+  {id:2026110501,date:"2026-11-05",weight:84.20,note:"Sabah aç"},
+  {id:2026110801,date:"2026-11-08",weight:83.95,note:"Sabah aç"},
+  {id:2026110901,date:"2026-11-09",weight:83.95,note:"Sabah aç"},
+  {id:2026111201,date:"2026-11-12",weight:84.35,note:"Sabah aç"}
+];
+function seedLegacyWeights(){
+  if(!Array.isArray(weighIns))weighIns=[];
+  let changed=false;
+  LEGACY_WEIGHTS.forEach(w=>{
+    const existing=weighIns.find(x=>x.id===w.id||(x.date===w.date&&Math.abs(Number(x.weight)-w.weight)<0.001));
+    if(!existing){
+      weighIns.push({...w});
+      changed=true;
+    }else if(/^[34]\. Dönem/.test(existing.note||"")){
+      existing.note="Sabah aç";
+      changed=true;
+    }
+  });
+  if(changed){
+    try{localStorage.setItem("gymrank_weighins",JSON.stringify(weighIns));}catch(e){}
+  }
+}
+
+function normalizePush1Cardio(){
+  if(!Array.isArray(sessions)||!sessions.length)return false;
+  let changed=false;
+  const setCardio=(sess,cType,spd,dur)=>{
+    if(!sess)return;
+    const hasExact=sess.exercises.some(e=>e.exercise==="Kardiyo"&&e.sets&&e.sets.some(x=>x.cardioType===cType&&String(x.speed)===String(spd)&&String(x.duration)===String(dur)));
+    const hasOld=sess.exercises.some(e=>e.exercise!=="Kardiyo"&&/kardiyo|bisiklet|koşu/i.test(e.exercise||""));
+    if(hasOld||!hasExact){
+      sess.exercises=sess.exercises.filter(e=>!/kardiyo|bisiklet|koşu/i.test(e.exercise||""));
+      sess.exercises.push({exercise:"Kardiyo",sets:[{cardioType:cType,speed:spd,duration:dur}]});
+      changed=true;
+    }
+  };
+  const p1=sessions.filter(s=>s.name==="Push 1").sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+  if(p1[0]&&!p1[0].exercises.some(e=>e.exercise==="Kardiyo")){
+    setCardio(p1[0],"Bisiklet","4","20");
+  }
+  setCardio(sessions.find(s=>s.name==="Push 1"&&s.date==="2026-12-07")||p1[1],"Bisiklet","4","25");
+  setCardio(sessions.find(s=>s.name==="Pull 1"&&s.date==="2026-12-01"),"Bisiklet","4","20");
+  setCardio(sessions.find(s=>s.name==="Pull 1"&&s.date==="2026-12-08"),"Koşu Bandı","5","21");
+  setCardio(sessions.find(s=>s.name==="Pull 2"&&s.date==="2026-12-04"),"Bisiklet","4","20");
+  setCardio(sessions.find(s=>s.name==="Push 2"&&s.date==="2026-12-03"),"Yok","Yok","Yok");
+  if(changed){
+    try{localStorage.setItem("gymrank_sessions",JSON.stringify(sessions));}catch(e){}
+  }
+  return changed;
+}
+
+function applyData(d){if(!d||typeof d!=="object")return;sessions=Array.isArray(d.sessions)?d.sessions:[];normalizePush1Cardio();profile=d.profile||{};weighIns=Array.isArray(d.weighIns)?d.weighIns:[];bodyMeasures=Array.isArray(d.bodyMeasures)?d.bodyMeasures:[];localStorage.setItem("gymrank_sessions",JSON.stringify(sessions));localStorage.setItem("gymrank_profile",JSON.stringify(profile));localStorage.setItem("gymrank_weighins",JSON.stringify(weighIns));localStorage.setItem("gymrank_bodymeasures",JSON.stringify(bodyMeasures));renderStats();renderHistory();renderProgram();loadProfile();renderMeasures();renderArchiveTable();renderBodyMap()}
+function mergeById(localArr,cloudArr){const map=new Map();(localArr||[]).forEach(x=>map.set(String(x.id),x));(cloudArr||[]).forEach(x=>map.set(String(x.id),x));return [...map.values()]}
+async function cloudSaveNow(){if(!supabaseClient||!cloudUser||!cloudReady)return;if(cloudBusy){cloudPending=true;return}cloudBusy=true;try{const payload=appData();const {error}=await supabaseClient.from("gym_rank_data").upsert({user_id:cloudUser.id,data:payload,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(error)throw error;cloudStatus("☁ Buluta kaydedildi · "+cloudUser.email)}catch(e){cloudStatus("Bulut kayıt hatası: "+(e.message||e),true)}finally{cloudBusy=false;if(cloudPending){cloudPending=false;cloudSaveNow()}}}
+function cloudSave(){if(!cloudReady||!cloudUser)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(cloudSaveNow,650)}
+async function cloudLoadForUser(user){cloudUser=user;cloudReady=false;cloudStatus("Bulut verileri yükleniyor…");try{const {data,error}=await supabaseClient.from("gym_rank_data").select("data").eq("user_id",user.id).maybeSingle();if(error)throw error;if(data&&data.data){const cloud=data.data,local=appData();const merged={sessions:mergeById(local.sessions,cloud.sessions),weighIns:mergeById(local.weighIns,cloud.weighIns),bodyMeasures:mergeById(local.bodyMeasures,cloud.bodyMeasures),profile:{...(local.profile||{}),...(cloud.profile||{})},program:cloud.program||local.program||program};applyData(merged)}else if(localHasData()){const {error:saveError}=await supabaseClient.from("gym_rank_data").upsert({user_id:user.id,data:appData(),updated_at:new Date().toISOString()},{onConflict:"user_id"});if(saveError)throw saveError}
+cloudReady=true;document.getElementById("authOverlay").style.display="none";document.getElementById("signOutBtn").style.display="inline-block";cloudStatus("☁ Senkronize · "+user.email);cloudSaveNow()}catch(e){cloudReady=false;cloudStatus("Bulut yükleme hatası: "+(e.message||e),true);cloudMessage("Bulut bağlantısı başarısız: "+(e.message||e),true)}}
+async function cloudSignIn(){if(!supabaseClient)return cloudMessage("Supabase bağlantısı kurulamadı. İnternet bağlantını kontrol et.",true);let email=document.getElementById("authEmail").value.trim(),password=document.getElementById("authPassword").value;if(!email||!password)return cloudMessage("E-posta ve şifre gir.",true);cloudMessage("Giriş yapılıyor…");const {error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)return cloudMessage(error.message,true)}
+async function cloudSignUp(){if(!supabaseClient)return cloudMessage("Supabase bağlantısı kurulamadı. İnternet bağlantını kontrol et.",true);let email=document.getElementById("authEmail").value.trim(),password=document.getElementById("authPassword").value;if(!email||password.length<6)return cloudMessage("E-posta gir ve şifre en az 6 karakter olsun.",true);cloudMessage("Hesap oluşturuluyor…");const {data,error}=await supabaseClient.auth.signUp({email,password});if(error)return cloudMessage(error.message,true);if(data.session&&data.user)cloudMessage("Hesap oluşturuldu, giriş yapılıyor…");else cloudMessage("Kayıt oluşturuldu. E-postana gelen doğrulama bağlantısına tıkla, ardından giriş yap.")}
+async function cloudSignOut(){if(!supabaseClient)return;await supabaseClient.auth.signOut();cloudUser=null;cloudReady=false;document.getElementById("authOverlay").style.display="flex";document.getElementById("signOutBtn").style.display="none";cloudStatus("Oturum kapalı")}
+async function initCloud(){try{if(!window.supabase){cloudStatus("Supabase SDK yüklenemedi",true);cloudMessage("Bağlantı kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.",true);return}supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;if(data.session?.user)await cloudLoadForUser(data.session.user);else cloudStatus("Giriş bekleniyor");supabaseClient.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"&&session?.user)cloudLoadForUser(session.user);if(event==="SIGNED_OUT"){cloudReady=false;cloudUser=null}})}catch(e){cloudStatus("Supabase başlatılamadı",true);cloudMessage(e.message||String(e),true)}}
+let sessions=JSON.parse(localStorage.getItem("gymrank_sessions")||"[]");
+let profile=JSON.parse(localStorage.getItem("gymrank_profile")||"{}");
+let weighIns=JSON.parse(localStorage.getItem("gymrank_weighins")||"[]");
+let bodyMeasures=JSON.parse(localStorage.getItem("gymrank_bodymeasures")||"[]");
+const measureLabels={chest:"Göğüs",waist:"Bel",shoulders:"Omuz",arm:"Kol",forearm:"Ön kol",thigh:"Uyluk",calf:"Baldır",neck:"Boyun"};
+let activeSession=null;
+const todayISO=()=>new Date().toISOString().slice(0,10);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById("sessionDate").value=todayISO();
+function persist(){localStorage.setItem("gymrank_sessions",JSON.stringify(sessions));renderStats();renderHistory();renderProgram();renderArchiveTable();renderBodyMap();cloudSave();}
+function switchPane(id){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.pane===id));document.querySelectorAll(".tabpane").forEach(s=>s.classList.toggle("active",s.id===id))}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>switchPane(b.dataset.pane));
+function resetSaveButton(){const b=document.querySelector('#session .primary');b.textContent='Antrenmanı bitir & kaydet';b.onclick=saveSession}
+function startTemplate(name){resetSaveButton();activeSession={name,date:todayISO(),exercises:program[name].map(([exercise,sets])=>({exercise,sets:Array.from({length:sets},()=>exercise==="Kardiyo"?{cardioType:"",speed:"",duration:""}:{weight:"",reps:""})}))};openSession()}
+function startFree(){resetSaveButton();activeSession={name:"Serbest Antrenman",date:todayISO(),exercises:[]};openSession()}
+function openSession(){document.getElementById("session").style.display="block";document.getElementById("sessionTitle").textContent=activeSession.name;document.getElementById("sessionSubtitle").textContent=activeSession.exercises.length+" hareket · Set set kayıt";document.getElementById("sessionDate").value=activeSession.date;renderSession();document.getElementById("session").scrollIntoView({behavior:"smooth",block:"start"});}
+function fmtCardioSet(s){if(s.cardioType==="Yok"&&s.speed==="Yok"&&s.duration==="Yok")return "Yok.";let p=[];if(s.cardioType)p.push(s.cardioType);if(s.speed)p.push("Hız/Yük: "+s.speed);if(s.duration)p.push(/^\d+$/.test(String(s.duration).trim())?s.duration+" dk":s.duration);return p.join(" · ");}
+function renderSession(){const root=document.getElementById("sessionExercises");root.innerHTML=activeSession.exercises.map((ex,i)=>{let prev=findPrevious(ex.exercise,activeSession.date,activeSession.name);const isC=ex.exercise==="Kardiyo";return `<div class="exercise open" id="ex${i}"><div class="exhead" onclick="toggleExercise(${i})"><div><strong>${esc(ex.exercise)}</strong><small>${isC?`${ex.sets.length} kayıt`:`${ex.sets.length} set`} · ${prev?`Son: ${prev}`:"İlk kayıt"}</small></div><span>⌄</span></div><div class="exbody">${ex.sets.map((s,j)=>isC?`<div class="cardiogrid"><div><label>KARDİYO TÜRÜ</label><input type="text" value="${esc(s.cardioType||"")}" placeholder="Bisiklet, eğimli koşu bandı vb." onchange="updateSet(${i},${j},'cardioType',this.value)"></div><div><label>HIZ / YÜK</label><input type="text" value="${esc(s.speed||"")}" placeholder="Hız veya seviye" onchange="updateSet(${i},${j},'speed',this.value)"></div><div><label>SÜRE</label><div class="dkwrap"><input type="number" min="0" value="${esc(s.duration||"")}" placeholder="20" onchange="updateSet(${i},${j},'duration',this.value)"><span>dk</span></div></div></div>`:`<div class="setgrid"><div class="setnum">SET ${j+1}</div><div><label>KG</label><input type="number" step=".25" min="0" value="${esc(s.weight)}" placeholder="kg" onchange="updateSet(${i},${j},'weight',this.value)"></div><div><label>TEKRAR</label><input type="number" min="0" value="${esc(s.reps)}" placeholder="tekrar" onchange="updateSet(${i},${j},'reps',this.value)"></div></div>`).join("")}<div class="row" style="margin-top:10px"><button class="compact" onclick="addSet(${i})">${isC?"+ Kardiyo ekle":"+ Set ekle"}</button><button class="compact" onclick="removeSet(${i})">${isC?"− Son kayıt":"− Son set"}</button><button class="compact danger" onclick="removeExercise(${i})">Hareketi sil</button></div></div></div>`}).join("");}
+function toggleExercise(i){document.getElementById("ex"+i).classList.toggle("open")}
+function updateSet(i,j,k,v){activeSession.exercises[i].sets[j][k]=v}
+function addSet(i){const isC=activeSession.exercises[i].exercise==="Kardiyo";activeSession.exercises[i].sets.push(isC?{cardioType:"",speed:"",duration:""}:{weight:"",reps:""});renderSession()}
+function removeSet(i){if(activeSession.exercises[i].sets.length>1){activeSession.exercises[i].sets.pop();renderSession()}}
+function removeExercise(i){activeSession.exercises.splice(i,1);renderSession()}
+function addExerciseToSession(){let name=prompt("Hareket adını yaz:");if(name&&name.trim()){activeSession.exercises.push({exercise:name.trim(),sets:[{weight:"",reps:""},{weight:"",reps:""}]});renderSession()}}
+function findPrevious(ex,date,sessionName){let found=sessions.filter(s=>s.date<date&&(!sessionName||sessionName==="Serbest Antrenman"||s.name===sessionName)).sort((a,b)=>b.date.localeCompare(a.date)).find(s=>s.exercises.some(e=>e.exercise===ex));if(!found)return "";let e=found.exercises.find(e=>e.exercise===ex);return e.exercise==="Kardiyo"?e.sets.map(fmtCardioSet).filter(Boolean).join(" | "):e.sets.filter(x=>x.weight&&x.reps).map(x=>`${x.weight}kg×${x.reps}`).join(", ")}
+function calcScore(ex){let sets=ex.sets.filter(s=>Number(s.weight)>0&&Number(s.reps)>0);return sets.reduce((sum,s)=>sum+Number(s.weight)*(1+Number(s.reps)/30),0)}
+function saveSession(){if(!activeSession)return;activeSession.date=document.getElementById("sessionDate").value||todayISO();activeSession.exercises=activeSession.exercises.map(e=>e.exercise==="Kardiyo"?({...e,sets:e.sets.filter(s=>(s.cardioType||"").trim()||(s.speed||"").trim()||(s.duration||"").trim()).map(s=>({cardioType:(s.cardioType||"").trim(),speed:(s.speed||"").trim(),duration:(s.duration||"").trim()}))}):({...e,sets:e.sets.filter(s=>s.weight!==""&&s.reps!=="").map(s=>({weight:Number(s.weight),reps:Number(s.reps)}))})).filter(e=>e.sets.length);if(!activeSession.exercises.length){alert("En az bir sete ağırlık ve tekrar girmelisin.");return}let previous=sessions.filter(s=>s.date<activeSession.date&&(activeSession.name==="Serbest Antrenman"||s.name===activeSession.name));let xp=0;activeSession.exercises.forEach(e=>{if(e.exercise==="Kardiyo")return;let prior=[];previous.forEach(s=>s.exercises.filter(p=>p.exercise===e.exercise).forEach(p=>prior.push({date:s.date||'',ex:p})));if(prior.length){let last=prior.sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0].ex;let old=calcScore(last),now=calcScore(e);if(now>old*1.015)xp+=20;else if(now<old*.985)xp-=10;}});activeSession.xp=xp;activeSession.id=Date.now();sessions.push(activeSession);persist();activeSession=null;document.getElementById("session").style.display="none";switchPane("history");alert("Antrenman kaydedildi! XP: "+(xp>=0?"+":"")+xp)}
+function cancelSession(){if(confirm("Bu antrenmanı iptal edip girişleri silmek istiyor musun?")){activeSession=null;resetSaveButton();document.getElementById("session").style.display="none"}}
+function renderHistory(){let root=document.getElementById("historyList");root.innerHTML=sessions.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(s=>`<div class="item"><div><strong>${esc(s.name)} · ${s.date}</strong><small>${s.exercises.length} hareket · ${s.exercises.reduce((n,e)=>n+e.sets.length,0)} set</small></div><span class="pill">${s.xp>=0?"+":""}${s.xp||0} XP</span><button class="compact danger" onclick="deleteSession(${s.id})">Sil</button><button class="compact" onclick="viewSession(${s.id})">Aç</button></div>`).join("")||'<p class="small">Henüz antrenman kaydı yok.</p>'}
+function deleteSession(id){if(confirm("Bu antrenmanı kalıcı olarak sil?")){sessions=sessions.filter(s=>s.id!==id);persist()}}
+function viewSession(id){let s=sessions.find(s=>s.id===id);if(!s)return;activeSession=JSON.parse(JSON.stringify(s));openSession();document.getElementById("sessionTitle").textContent=s.name+" · Kayıt";document.querySelector("#session .primary").textContent="Değişiklikleri kaydet";document.querySelector("#session .primary").onclick=()=>updateSession(id);switchPane("home")}
+function updateSession(id){if(!activeSession)return;activeSession.date=document.getElementById("sessionDate").value;activeSession.exercises=activeSession.exercises.map(e=>e.exercise==="Kardiyo"?({...e,sets:e.sets.filter(s=>(s.cardioType||"").trim()||(s.speed||"").trim()||(s.duration||"").trim()).map(s=>({cardioType:(s.cardioType||"").trim(),speed:(s.speed||"").trim(),duration:(s.duration||"").trim()}))}):({...e,sets:e.sets.filter(s=>s.weight!==""&&s.reps!=="").map(s=>({weight:Number(s.weight),reps:Number(s.reps)}))})).filter(e=>e.sets.length);let index=sessions.findIndex(s=>s.id===id);if(index>=0){sessions[index]={...activeSession,id,xp:sessions[index].xp};persist()}activeSession=null;document.getElementById("session").style.display="none";document.querySelector("#session .primary").textContent="Antrenmanı bitir & kaydet";document.querySelector("#session .primary").onclick=saveSession;switchPane("history");}
+function renderProgram(){let root=document.getElementById("programList");root.innerHTML=Object.entries(program).map(([name,ex])=>`<div class="item"><div><strong>${name}</strong><small>${ex.map(([x,n])=>`${x} (${n} set)`).join(" · ")}</small></div><span class="pill">${ex.length} hareket</span></div>`).join("")}
+
+function openMeasureForm(kind){if(kind==="weight"){document.getElementById("weightForm").style.display="block";document.getElementById("weightDate").value=todayISO()}else{document.getElementById("bodyForm").style.display="block";document.getElementById("bodyDate").value=todayISO()}}
+function saveWeight(){let date=document.getElementById("weightDate").value||todayISO(),weight=Number(document.getElementById("weightValue").value);if(!weight||weight<=0)return alert("Geçerli kilo gir.");weighIns.push({id:Date.now(),date,weight,note:document.getElementById("weightNote").value});localStorage.setItem("gymrank_weighins",JSON.stringify(weighIns));cloudSave();document.getElementById("weightValue").value="";document.getElementById("weightNote").value="";document.getElementById("weightForm").style.display="none";renderMeasures()}
+function saveBodyMeasure(){let date=document.getElementById("bodyDate").value||todayISO(),type=document.getElementById("bodyType").value,value=Number(document.getElementById("bodyValue").value);if(!value||value<=0)return alert("Geçerli ölçü gir.");bodyMeasures.push({id:Date.now(),date,type,value,note:document.getElementById("bodyNote").value});localStorage.setItem("gymrank_bodymeasures",JSON.stringify(bodyMeasures));cloudSave();document.getElementById("bodyValue").value="";document.getElementById("bodyNote").value="";document.getElementById("bodyForm").style.display="none";renderMeasures()}
+function sortedWeights(){return weighIns.slice().sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id)}
+function sortedMeasures(){return bodyMeasures.slice().sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id)}
+function fmtW(v){return Number(v).toFixed(2).replace(/(\.\d)0$/,"$1").replace(/\.00$/,"")}
+function signed(v){return (v>0?"+":v<0?"−":"")+fmtW(Math.abs(v))}
+function pct(v,base){return base?((v-base)/base*100):0}
+function renderMeasures(){let sw=sortedWeights(),latest=sw[sw.length-1],first=sw[0],prev=sw.length>1?sw[sw.length-2]:null;
+let summary=document.getElementById("weightSummary");
+summary.innerHTML=latest?`<div class="measurecard"><div class="label">SON KİLO</div><strong>${latest.weight.toFixed(2).replace(/(\.\d)0$/,'$1')} kg</strong><small class="small">${latest.date}</small></div><div class="measurecard"><div class="label">SON ÖLÇÜME GÖRE</div><strong class="${prev&&latest.weight-prev.weight>=0?'delta-pos':'delta-neg'}">${prev?signed(latest.weight-prev.weight)+" kg":'—'}</strong><small class="small">${prev?prev.date+' → '+latest.date:'İkinci ölçüm bekleniyor'}</small></div>`:`<div class="measurecard">Henüz kilo kaydı yok.</div>`;
+document.getElementById("weightDetail").innerHTML=sw.length?`<div class="measuregrid"><div class="measurecard"><div class="label">BAŞLANGIÇTAN DEĞİŞİM</div><strong>${signed(latest.weight-first.weight)} kg</strong><small class="small">${pct(latest.weight-first.weight,first.weight).toFixed(2)}%</small></div><div class="measurecard"><div class="label">SON 30 GÜN</div><strong>${(() => {let cut=new Date(latest.date+"T00:00:00");cut.setDate(cut.getDate()-30);let base=sw.filter(x=>new Date(x.date+"T00:00:00")>=cut&&x.date<=latest.date)[0]||first;return signed(latest.weight-base.weight)+" kg"})()}</strong><small class="small">30 gün içindeki ilk ölçüme göre</small></div></div><div class="measuretable"><table><thead><tr><th>Tarih</th><th>Kilo</th><th>Önceki ölçüm</th><th>Başlangıca göre</th><th>Not</th><th></th></tr></thead><tbody>${sw.slice().reverse().map((x,i)=>{let p=sw.slice().reverse()[i+1];const wCls=p?(x.weight>p.weight+1e-6?"delta-pos":x.weight<p.weight-1e-6?"delta-neg":""):"";const wAttr=wCls?` class="${wCls}" style="font-weight:700"`:"";return `<tr><td>${x.date}</td><td${wAttr}>${fmtW(x.weight)} kg</td><td${wAttr}>${p?signed(x.weight-p.weight)+" kg":"—"}</td><td>${signed(x.weight-first.weight)} kg (${pct(x.weight-first.weight,first.weight).toFixed(1)}%)</td><td>${esc(x.note||"")}</td><td><button class="compact danger" onclick="deleteWeight(${x.id})">Sil</button></td></tr>`}).join("")}</tbody></table></div>`:'<div class="small">Detay için en az bir kilo kaydı ekle.</div>';
+let grouped={};sortedMeasures().forEach(m=>(grouped[m.type]??=[]).push(m));let latestBody=Object.entries(grouped).map(([type,arr])=>{let a=arr[arr.length-1],p=arr.length>1?arr[arr.length-2]:null;return `<div class="measurecard"><div class="label">${measureLabels[type]}</div><strong>${a.value.toFixed(1)} cm</strong><small class="small">${p? signed(a.value-p.value)+" cm son ölçüme göre":a.date}</small></div>`}).join("")||'<div class="measurecard">Henüz vücut ölçüsü kaydı yok.</div>';document.getElementById("bodyMapSummary").innerHTML=latestBody;
+document.getElementById("bodyDetail").innerHTML=Object.entries(grouped).map(([type,arr])=>{let first=arr[0],last=arr[arr.length-1];return `<div class="card"><strong>${measureLabels[type]}</strong><div class="small">Başlangıç: ${first.value.toFixed(1)} cm · Son: ${last.value.toFixed(1)} cm · Değişim: ${signed(last.value-first.value)} cm (${pct(last.value-first.value,first.value).toFixed(1)}%)</div><div class="measuretable"><table><thead><tr><th>Tarih</th><th>cm</th><th>Önceki ölçüme göre</th><th>Not</th><th></th></tr></thead><tbody>${arr.slice().reverse().map((x,i)=>{let p=arr.slice().reverse()[i+1];return `<tr><td>${x.date}</td><td>${x.value.toFixed(1)}</td><td>${p?signed(x.value-p.value)+" cm":"—"}</td><td>${esc(x.note||"")}</td><td><button class="compact danger" onclick="deleteBodyMeasure(${x.id})">Sil</button></td></tr>`}).join("")}</tbody></table></div></div>`}).join("")||'<div class="small">Detay için ölçü kaydı ekle.</div>'}
+function showWeightDetail(){document.getElementById("weightDetail").style.display="block";renderMeasures()}
+function hideWeightDetail(){document.getElementById("weightDetail").style.display="none"}
+function showBodyDetail(){document.getElementById("bodyDetail").style.display="block";renderMeasures()}
+function hideBodyDetail(){document.getElementById("bodyDetail").style.display="none"}
+function deleteWeight(id){if(confirm("Bu kilo kaydını sil?")){weighIns=weighIns.filter(x=>x.id!==id);localStorage.setItem("gymrank_weighins",JSON.stringify(weighIns));cloudSave();renderMeasures()}}
+function deleteBodyMeasure(id){if(confirm("Bu ölçü kaydını sil?")){bodyMeasures=bodyMeasures.filter(x=>x.id!==id);localStorage.setItem("gymrank_bodymeasures",JSON.stringify(bodyMeasures));cloudSave();renderMeasures()}}
+
+
+const RANKS=[
+  {name:"Demir",emoji:"🔩",min:0,c1:"#6c7582",c2:"#3b424c"},
+  {name:"Bronz",emoji:"🥉",min:500,c1:"#cd8548",c2:"#7a471f"},
+  {name:"Altın",emoji:"🥇",min:1300,c1:"#f6c945",c2:"#9b710f"},
+  {name:"Platin",emoji:"💠",min:2300,c1:"#67d7d0",c2:"#237773"},
+  {name:"Zümrüt",emoji:"💚",min:3600,c1:"#44d482",c2:"#146f3d"},
+  {name:"Elmas",emoji:"💎",min:5200,c1:"#72b8ff",c2:"#2258a8"},
+  {name:"Usta",emoji:"⚔️",min:7200,c1:"#b97aff",c2:"#5f2ca3"},
+  {name:"Büyük Usta",emoji:"🔥",min:9600,c1:"#ff6b7a",c2:"#961c2c"},
+  {name:"Şampiyon",emoji:"👑",min:12500,c1:"#ffe47a",c2:"#38bdf8"}
+];
+function rankCrestSVG(r,idx){
+  const gid="rg"+idx;
+  return `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${r.c1}"/><stop offset="100%" stop-color="${r.c2}"/></linearGradient></defs><path d="M32 4 L56 14 V31 C56 46 45 56 32 60 C19 56 8 46 8 31 V14 Z" fill="url(#${gid})" stroke="#edf2f8" stroke-opacity=".35" stroke-width="2"/><path d="M32 10 L50 18 V31 C50 42 41 50 32 54 C23 50 14 42 14 31 V18 Z" fill="#0a0c10" fill-opacity=".28"/><text x="32" y="39" text-anchor="middle" font-size="22">${r.emoji}</text></svg>`;
+}
+function getRankInfo(totalxp){
+  let idx=0;
+  for(let i=0;i<RANKS.length;i++){if(totalxp>=RANKS[i].min)idx=i;}
+  return {idx,curr:RANKS[idx],next:RANKS[idx+1]||null,start:RANKS[0]};
+}
+function openRankModal(){
+  const totalxp=calcLegacyXP()+sessions.reduce((n,s)=>n+(s.xp||0),0);
+  const info=getRankInfo(totalxp);
+  const body=document.getElementById("rankModalBody");
+  let progHtml="";
+  if(info.next){
+    const span=info.next.min-info.curr.min;
+    const done=Math.max(0,totalxp-info.curr.min);
+    const pct=Math.min(100,Math.round(done/span*100));
+    const rem=Math.max(0,info.next.min-totalxp);
+    progHtml=`<div class="measurecard" style="margin-bottom:12px"><div class="measurehero"><span>Sonraki rütbe: <strong>${info.next.emoji} ${info.next.name}</strong></span><strong>${pct}%</strong></div><div class="rankprog-bar"><div class="rankprog-fill" style="width:${pct}%"></div></div><div class="small">${rem} XP daha kazanırsan <strong>${info.next.name}</strong> rütbesine çıkıyorsun (${info.next.min} XP).</div></div>`;
+  }else{
+    progHtml=`<div class="measurecard" style="margin-bottom:12px"><strong>👑 En yüksek rütbe olan Şampiyon seviyesine ulaştın!</strong></div>`;
+  }
+  const summaryHtml=`<div class="measuregrid" style="margin-bottom:12px"><div class="measurecard"><div class="label">BAŞLANGIÇ RÜTBESİ</div><div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span style="font-size:22px">${info.start.emoji}</span><div><strong>${info.start.name}</strong><div class="small">1. Dönem başlangıcı (0 XP)</div></div></div></div><div class="measurecard"><div class="label">MEVCUT RÜTBEN</div><div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span style="font-size:22px">${info.curr.emoji}</span><div><strong style="color:${info.curr.c1}">${info.curr.name}</strong><div class="small">${totalxp>=0?"+":""}${totalxp} XP</div></div></div></div></div>`;
+  const listHtml=RANKS.map((r,i)=>{
+    const cls=i===info.idx?"rank-row current":i>info.idx?"rank-row locked":"rank-row";
+    const status=i===info.idx?'<span class="pill" style="border-color:var(--accent);color:var(--accent)">Mevcut</span>':i<info.idx?'<span class="pill" style="color:var(--good)">Geçildi</span>':`<span class="small">${r.min-totalxp} XP kaldı</span>`;
+    return `<div class="${cls}"><div class="rank-row-left">${rankCrestSVG(r,"m"+i)}<div><strong>${r.emoji} ${r.name}</strong><div class="small">${r.min} XP</div></div></div>${status}</div>`;
+  }).join("");
+  body.innerHTML=summaryHtml+progHtml+`<div class="label" style="margin:10px 0 6px">TÜM RÜTBELER</div>`+listHtml;
+  document.getElementById("rankModal").classList.add("open");
+}
+function closeRankModal(){document.getElementById("rankModal").classList.remove("open");}
+
+function calcLegacyXP(){
+  if(typeof LEGACY_ARCHIVE==="undefined")return 0;
+  const sorted=LEGACY_ARCHIVE.slice().sort((a,b)=>(a.s||"").localeCompare(b.s||""));
+  const last={};let xp=0;
+  const norm=s=>String(s||"").replace(/\(.*?\)/g,"").trim().toLowerCase();
+  const score=str=>{
+    if(!str||/^(yok|tatil|hastalık|sınav|bayram|—)/i.test(str.trim()))return null;
+    const ms=[...str.matchAll(/(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)/gi)];
+    if(!ms.length)return null;
+    const t=ms.reduce((sum,m)=>{const r=parseFloat(m[1].replace(",",".")),w=parseFloat(m[2].replace(",","."));return sum+(w>0&&r>0?w*(1+r/30):0);},0);
+    return t>0?t:null;
+  };
+  sorted.forEach(entry=>(entry.e||[]).forEach(([n,v])=>{
+    const sc=score(v);if(sc===null)return;
+    const k=norm(n);
+    if(k in last){const old=last[k];if(sc>old*1.015)xp+=20;else if(sc<old*.985)xp-=10;}
+    last[k]=sc;
+  }));
+  return xp;
+}
+function renderStats(){let countSets=sessions.reduce((n,s)=>n+s.exercises.reduce((k,e)=>k+e.sets.length,0),0);let legacyxp=calcLegacyXP();let appxp=sessions.reduce((n,s)=>n+(s.xp||0),0);let totalxp=legacyxp+appxp;let prset=new Set();sessions.forEach(s=>s.exercises.forEach(e=>prset.add(e.exercise)));document.getElementById("sessions").textContent=sessions.length;document.getElementById("sets").textContent=countSets;document.getElementById("prs").textContent=prset.size;document.getElementById("xp").textContent=(totalxp>=0?"+":"")+totalxp+" XP";document.getElementById("xpHint").textContent=`1–4. Dönem: +${legacyxp} XP · 5. Dönem: ${appxp>=0?"+":""}${appxp} XP`;const rInfo=getRankInfo(totalxp);const box=document.getElementById("rankBadgeBox");if(box){box.innerHTML=rankCrestSVG(rInfo.curr,"c"+rInfo.idx)+`<div class="rname" style="color:${rInfo.curr.c1}">${rInfo.curr.emoji} ${rInfo.curr.name}</div>`;}}
+function saveProfile(){let p={};["age","height","bodyweight","chest","waist","shoulders","arm","forearm","thigh","calf","neck"].forEach(id=>p[id]=document.getElementById(id).value);profile=p;localStorage.setItem("gymrank_profile",JSON.stringify(profile));cloudSave();document.getElementById("profileMsg").innerHTML='<p class="message">Profil kaydedildi.</p>'}
+function loadProfile(){Object.keys(profile).forEach(k=>{if(document.getElementById(k))document.getElementById(k).value=profile[k]})}
+function exportData(){let blob=new Blob([JSON.stringify({sessions,profile,program,weighIns,bodyMeasures},null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="gymrank-backup.json";a.click();URL.revokeObjectURL(a.href)}
+function importData(){let f=document.getElementById("importFile").files[0];if(!f)return alert("Önce JSON yedeğini seç.");let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.sessions))throw Error();sessions=d.sessions;profile=d.profile||{};weighIns=d.weighIns||[];bodyMeasures=d.bodyMeasures||[];localStorage.setItem("gymrank_weighins",JSON.stringify(weighIns));localStorage.setItem("gymrank_bodymeasures",JSON.stringify(bodyMeasures));localStorage.setItem("gymrank_profile",JSON.stringify(profile));persist();loadProfile();renderMeasures();cloudSave();alert("Yedek başarıyla yüklendi")}catch(e){alert("Dosya formatı geçerli değil")}};r.readAsText(f)}
+function resetData(){if(confirm("Tüm antrenman kayıtlarını silmek istediğine emin misin? Bu işlem geri alınamaz.")){sessions=[];profile={};weighIns=[];bodyMeasures=[];localStorage.removeItem("gymrank_profile");localStorage.removeItem("gymrank_weighins");localStorage.removeItem("gymrank_bodymeasures");persist();loadProfile();renderMeasures();cloudSave();alert("Veriler temizlendi")}}
+
+const LEGACY_ARCHIVE=[{"p":"1. Dönem","d":"02.02.2026","s":"2026-02-02","g":"PAZARTESİ","e":[["Incline Press (2x5-6)","6x50-5x60"],["Chest Press (2x5-6)","8x60-5x80"],["Chest Fly Machine (1x6-8)","8x60"],["Shoulder Press Machine (2x6-8)","8x60-3x70(Fail)-5x60"],["Lateral Raise (3x8-10)","10x10-10x10-10x10"],["Triceps Pushdown (2x6-8)","8x40-8x45"],["Overhead Rope Extension (2x8-10)","10x40-9x45"],["Cable Crunch X Leg Pull (3x10)","10x55-10x60-10x65"]]},{"p":"1. Dönem","d":"03.02.2026","s":"2026-02-03","g":"SALI","e":[["Chest Supported Dumbell Row (2x8-10)","10x25-10x27,5"],["Lat Pulldown (2x6-8)","8x63-5x70"],["Wide Grip Row (3x6-8)","8x56-8x63-7x70"],["Incline Dumbell Curl (2x6-8)","9x7,5-6x7,5"],["Cable Curl (2x6-8)","6x30-7x25"],["Hammer Curl X Z Reverse Curl (2x8-10)","8x7,5/10x5-8x7,5/8x10"]]},{"p":"1. Dönem","d":"04.02.2026","s":"2026-02-04","g":"ÇARŞAMBA","e":[["Leg Press (2x6-8)","8x90-8x120"],["Squat (2x6-8)","8x40-6x50"],["Leg Extansion (2x8-10)","10x40-8x50"],["Leg Curl (3x8-10)","10x40-7x45-8x40"],["Calf Raises (3x10)","10x30-12x40-10x60"]]},{"p":"1. Dönem","d":"06.02.2026","s":"2026-02-06","g":"CUMA","e":[["Shoulder Press Machine (2x6-8)","10x65-9x75"],["Lateral Raise (3x8-10)","10x7,5-10x7,5-10x10"],["Smithmachine Incline Press (2x5-6)","6x45-6x50"],["Chest Fly Machine (2x6-8)","8x55-7x60"],["Rear Delt Fly Machine (2x8-10)","10x45-8x45"],["Triceps Pushdown (2x6-8)","10x45-9x50-6x55"],["Overhead Rope Extension (2x8-10)","10x45-10x45"],["Cable Crunch X Leg Raise(3x10)","10x60-10x65-10x75"]]},{"p":"1. Dönem","d":"07.02.2026","s":"2026-02-07","g":"CUMARTESİ","e":[["Romanian Deadlift (2x5-6)","6x40-6x50-6x50"],["Wide Grip Row (3x6-8)","İlk istasyon 8x50-8x60-8x65"],["Lat Pulldown (3x6-8)","8x63-7x70-6x70"],["Cable Curl (2x6-8)","8x30-8x30"],["Hammer Curl X Z Reverse Curl (2x8-10)","8x10/10x10-8x12,5-10x10"],["Leg Extansion (2x6-8)","Yok."],["Leg Curl (1x8-10)","Yok."],["Calf Raises (3x10)","Yok."]]},{"p":"1. Dönem","d":"09.02.2026","s":"2026-02-09","g":"PAZARTESİ","e":[["Incline Press (2x5-6)","6x55-4x60"],["Chest Press (2x5-6)","5x70-5x75-7x65(Bonus)"],["Chest Fly Machine (1x6-8)","8x60"],["Shoulder Press Machine (2x6-8)","8x60-8x65-7x70(Bonus)"],["Lateral Raise (3x8-10)","10x10-10x10-10x10"],["Triceps Pushdown (2x6-8)","10x45-10x50-10x50"],["Overhead Rope Extension (2x8-10)","10x45-9x45-6x50"],["Cable Crunch X Leg Pull (3x10)","10x70-10x75-10x75"]]},{"p":"1. Dönem","d":"10.02.2026","s":"2026-02-10","g":"SALI","e":[["Chest Supported Dumbell Row (2x8-10)","10x27,5-10x27,5"],["Lat Pulldown (2x6-8)","8x63-8x70"],["Wide Grip Row (3x6-8)","8x63-9x63-8x70"],["Incline Dumbell Curl (2x6-8)","9x7,5-8x7,5"],["Cable Curl (2x6-8)","9x30-8x35"],["Hammer Curl X Z Reverse Curl (2x8-10)","8x12,5/10x10-7x12,5/10x10"]]},{"p":"1. Dönem","d":"11.02.2026","s":"2026-02-11","g":"ÇARŞAMBA","e":[["Leg Press (2x6-8)","8x120-8x120"],["Squat (2x6-8)","8x45-8x45"],["Leg Extansion (2x8-10)","10x40-10x40"],["Leg Curl (3x8-10)","10x40-10x40-8x40"],["Calf Raises (3x10)","10x50-10x70-10x80"]]},{"p":"1. Dönem","d":"13.02.2026","s":"2026-02-13","g":"CUMA","e":[["Shoulder Press Machine (2x6-8)","10x70-10x75"],["Lateral Raise (3x8-10)","12x10-12x10-12x10"],["Smithmachine Incline Press (2x5-6)","8x45-8x50"],["Chest Fly Machine (2x6-8)","8x60-9x60"],["Rear Delt Fly Machine (2x8-10)","10x45-9x45"],["Triceps Pushdown (2x6-8)","8x50-8x55"],["Overhead Rope Extension (2x8-10)","12x45-10x50-9x50"],["Cable Crunch X Leg Raise(3x10)","12x75-10x75-9x75 37cm"]]},{"p":"1. Dönem","d":"14.02.2026","s":"2026-02-14","g":"CUMARTESİ","e":[["Romanian Deadlift (2x5-6)","6x50-6x55"],["Wide Grip Row (3x6-8)","İlk İstasyon 8x60-8x60-8x65"],["Lat Pulldown (3x6-8)","8x63-7x70-7x70"],["Cable Curl (2x6-8)","8x35-8x35"],["Hammer Curl X Z Reverse Curl (2x8-10)","10x10/10x10-10x12,5/10x10"],["Leg Extansion (2x6-8)","10x50-10x55"],["Leg Curl (1x8-10)","6x55"],["Calf Raises (3x10)","Yok."]]},{"p":"1. Dönem","d":"16.02.2026","s":"2026-02-16","g":"PAZARTESİ","e":[["Incline Press (2x5-6)","6x55-4x60-3x60"],["Chest Press (2x5-6)","7x70-4x75"],["Chest Fly Machine (1x6-8)","8x60-9x55"],["Shoulder Press Machine (2x6-8)","8x65-8x70-6x70"],["Lateral Raise (3x8-10)","10x10-11x10-12x10"],["Triceps Pushdown (2x6-8)","12x50-10x55-10x55"],["Overhead Rope Extension (2x8-10)","10x45-9x50-8x50"],["Cable Crunch X Leg Pull (3x10)","12x75-10x75-10x75"]]},{"p":"1. Dönem","d":"17.02.2026","s":"2026-02-17","g":"SALI","e":[["Chest Supported Dumbell Row (2x8-10)","10x30-10x30"],["Lat Pulldown (2x6-8)","8x70-8x70"],["Wide Grip Row (3x6-8)","10x70-10x70-8x77"],["Incline Dumbell Curl (2x6-8)","10x7,5-10x7,5-10x7,5 9x60 romanian"],["Cable Curl (2x6-8)","10x35-8x40"],["Hammer Curl X Z Reverse Curl (2x8-10)","10x12,5/10x10-10x12,5/10x10"]]},{"p":"1. Dönem","d":"18.02.2026","s":"2026-02-18","g":"ÇARŞAMBA","e":[["Leg Press (2x6-8)","8x130-8x130"],["Squat (2x6-8)","8x50-8x50"],["Leg Extansion (2x8-10)","10x50-10x60-10x60"],["Leg Curl (3x8-10)","10x50-7x50-9x40"],["Calf Raises (3x10)","10x70-10x80-10x80"]]},{"p":"1. Dönem","d":"20.02.2026","s":"2026-02-20","g":"CUMA","e":[["Shoulder Press Machine (2x6-8)","10x75-9x80"],["Lateral Raise (3x8-10)","12x10-12x10-"],["Smithmachine Incline Press (2x5-6)","6x50-6x50"],["Chest Fly Machine (2x6-8)","9x60-8x60"],["Rear Delt Fly Machine (2x8-10)","10x45-8x45"],["Triceps Pushdown (2x6-8)","8x55-8x60"],["Overhead Rope Extension (2x8-10)","8x50-9x50"],["Cable Crunch X Leg Raise(3x10)","12x75/20-10x75/12-9x75/10"]]},{"p":"1. Dönem","d":"21.02.2026","s":"2026-02-21","g":"CUMARTESİ","e":[["Romanian Deadlift (2x5-6)","10x60-8x80-5x100"],["Wide Grip Row (3x6-8)","10x70-8x70-7x77"],["Lat Pulldown (3x6-8)","8x63-8x70-8x70"],["Cable Curl (2x6-8)","8x40-9x40"],["Hammer Curl X Z Reverse Curl (2x8-10)","10x12,5/10x15-10x12,5/10x15"],["Leg Extansion (2x6-8)","10x55-10x65-8x75"],["Leg Curl (1x8-10)","6x50"],["Calf Raises (3x10)","Yok."]]},{"p":"1. Dönem","d":"23.02.2026","s":"2026-02-23","g":"PAZARTESİ","e":[["Incline Press (2x5-6)","6x55-6x60-4x60"],["Chest Press (2x5-6)","8x70-5x75"],["Chest Fly Machine (1x6-8)","7x65"],["Shoulder Press Machine (2x6-8)","8x75-7x75"],["Lateral Raise (3x8-10)","15x10-15x10-15x10"],["Triceps Pushdown (2x6-8)","8x60-7x65"],["Overhead Rope Extension (2x8-10)","8x50-10x50-8x50"],["Cable Crunch X Leg Pull (3x10)","12x75/2012x75/12-12x75/10"]]},{"p":"1. Dönem","d":"24.02.2026","s":"2026-02-24","g":"SALI","e":[["Chest Supported Dumbell Row (2x8-10)","10x30-8x35"],["Lat Pulldown (2x6-8)","10x70-8x77"],["Wide Grip Row (3x6-8)","9x77-9x77-10x77"],["Incline Dumbell Curl (2x6-8)","10x10-10x12,5"],["Cable Curl (2x6-8)","10x35-10x40-9x40"],["Hammer Curl X Z Reverse Curl (2x8-10)","10x15/10x10-10x15/12x10"]]},{"p":"1. Dönem","d":"25.02.2026","s":"2026-02-25","g":"ÇARŞAMBA","e":[["Leg Press (2x6-8)","Yok."],["Squat (2x6-8)","Yok."],["Leg Extansion (2x8-10)","Yok."],["Leg Curl (3x8-10)","Yok."],["Calf Raises (3x10)","Yok."]]},{"p":"1. Dönem","d":"27.02.2026","s":"2026-02-27","g":"CUMA","e":[["Shoulder Press Machine (2x6-8)","12x80-8x85-9x90"],["Lateral Raise (3x8-10)","12x10-12x10-12x15"],["Smithmachine Incline Press (2x5-6)","4x55-8x50-8x50"],["Chest Fly Machine (2x6-8)","9x60-7x65"],["Rear Delt Fly Machine (2x8-10)","10x45-10x50"],["Triceps Pushdown (2x6-8)","9x60-9x60-5x65"],["Overhead Rope Extension (2x8-10)","10x50-9x50-9x50"],["Cable Crunch X Leg Raise(3x10)","12x75/20-12x75/12-11x75/10"]]},{"p":"1. Dönem","d":"28.02.2026","s":"2026-02-28","g":"CUMARTESİ","e":[["Romanian Deadlift (2x5-6)","6x90-8x95"],["Wide Grip Row (3x6-8)","8x70-8x70-8x70"],["Lat Pulldown (3x6-8)","8x70-8x70-6x77"],["Cable Curl (2x6-8)","8x40-8x40"],["Hammer Curl X Z Reverse Curl (2x8-10)","12x15/10x15-10x17,5/10x15"],["Leg Extansion (2x6-8)","Yok."],["Leg Curl (1x8-10)","Yok."],["Calf Raises (3x10)","Yok."]]},{"p":"1. Dönem","d":"02.03.2026","s":"2026-03-02","g":"PAZARTESİ","e":[["Incline Press (2x5-6)","6x60-6x60-10x50"],["Chest Press (2x5-6)","8x75-6x75"],["Chest Fly Machine (1x6-8)","10x65"],["Shoulder Press Machine (2x6-8)","8x80-5x80"],["Lateral Raise (3x8-10)","12x10-12x10-10x15"],["Triceps Pushdown (2x6-8)","9x60-8x65"],["Overhead Rope Extension (2x8-10)","10x50-8x55-8x55"],["Cable Crunch X Leg Pull (3x10)","12x75/20-12x75/12-12x75/10"]]},{"p":"1. Dönem","d":"03.03.2026","s":"2026-03-03","g":"SALI","e":[["Chest Supported Dumbell Row (2x8-10)","12x30-10x35"],["Lat Pulldown (2x6-8)","8x77-8x77-7x84"],["Wide Grip Row (3x6-8)","8x70-8x70-8x77"],["Incline Dumbell Curl (2x6-8)","10x12,5-8x12,5"],["Cable Curl (2x6-8)","10x40-10x40"],["Hammer Curl X Z Reverse Curl (2x8-10)","10x15/10x15-10x15/10x15"]]},{"p":"1. Dönem","d":"04.03.2026","s":"2026-03-04","g":"ÇARŞAMBA","e":[["Leg Press (2x6-8)","8x140-7x140"],["Squat (2x6-8)","8x50-7x60"],["Leg Extansion (2x8-10)","10x65-10x70"],["Leg Curl (3x8-10)","10x45-10x50-9x50"],["Calf Raises (3x10)","10x80-10x80-10x90"]]},{"p":"1. Dönem","d":"06.03.2026","s":"2026-03-06","g":"CUMA","e":[["Shoulder Press Machine (2x6-8)","8x90-8x95"],["Lateral Raise (3x8-10)","12x10-12x10-12x15"],["Smithmachine Incline Press (2x5-6)","6x50-6x55-7x55"],["Chest Fly Machine (2x6-8)","10x65-10x65"],["Rear Delt Fly Machine (2x8-10)","10x45-10x50-10x50"],["Triceps Pushdown (2x6-8)","10x60-10x60-8x65"],["Overhead Rope Extension (2x8-10)","10x50-10x55"],["Cable Crunch X Leg Raise(3x10)","12x75/10-12x75-12x75"]]},{"p":"1. Dönem","d":"07.03.2026","s":"2026-03-07","g":"CUMARTESİ","e":[["Romanian Deadlift (2x5-6)","7x95-6x105"],["Wide Grip Row (3x6-8)","8x70-8x70-6x77"],["Lat Pulldown (3x6-8)","8x70-8x77-8x77"],["Cable Curl (2x6-8)","8x40-8x45"],["Hammer Curl X Z Reverse Curl (2x8-10)","10x15/10x15-8x17,5-10x15"],["Leg Extansion (2x6-8)","10x80-10x80"],["Leg Curl (1x8-10)","10x50"],["Calf Raises (3x10)","Yok."]]},{"p":"1. Dönem","d":"09.03.2026","s":"2026-03-09","g":"PAZARTESİ","e":[["Incline Press (2x5-6)","6x60-4x65-12x50"],["Chest Press (2x5-6)","8x75-8x75"],["Chest Fly Machine (1x6-8)","10x70"],["Shoulder Press Machine (2x6-8)","8x80-8x80"],["Lateral Raise (3x8-10)","12x10-12x15-12x15"],["Triceps Pushdown (2x6-8)","8x60-10x65"],["Overhead Rope Extension (2x8-10)","10x55-10x60"],["Cable Crunch X Leg Pull (3x10)","12x75-12x75-12x75/20xBw-20xBw-20xBw-20xBw"]]},{"p":"1. Dönem","d":"10.03.2026","s":"2026-03-10","g":"SALI","e":[["Chest Supported Dumbell Row (2x8-10)","12x30-9x35"],["Lat Pulldown (2x6-8)","8x84-8x84"],["Wide Grip Row (3x6-8)","8x70-8x77-8x77"],["Incline Dumbell Curl (2x6-8)","8x12,5-7x12,5"],["Cable Curl (2x6-8)","8x40-9x40"],["Hammer Curl X Z Reverse Curl (2x8-10)","10x15/10x15-10x17,5/8x15"]]},{"p":"1. Dönem","d":"12.03.2026","s":"2026-03-12","g":"ÇARŞAMBA","e":[["Leg Press (2x6-8)","8x140-8x150"],["Squat (2x6-8)","8x60-6x70"],["Leg Extansion (2x8-10)","10x70-9x80"],["Leg Curl (3x8-10)","8x50-10x50-8x55"],["Calf Raises (3x10)","12x80-10x90-10x100"]]},{"p":"1. Dönem","d":"13.03.2026","s":"2026-03-13","g":"CUMA","e":[["Shoulder Press Machine (2x6-8)","8x95-9x100-4x105"],["Lateral Raise (3x8-10)","12x10-12x10-12x15"],["Smithmachine Incline Press (2x5-6)","6x55-6x60-6x60"],["Chest Fly Machine (2x6-8)","10x70-8x75"],["Rear Delt Fly Machine (2x8-10)","10x50-10x55"],["Triceps Pushdown (2x6-8)","10x70-10x70(Diğer)"],["Overhead Rope Extension (2x8-10)","10x42-10x49-10x56(Diğer)"],["Cable Crunch X Leg Raise(3x10)","12x75-12x75-12x75/15xBw-20xBw-20xBw-15xBw"]]},{"p":"1. Dönem","d":"14.03.2026","s":"2026-03-14","g":"CUMARTESİ","e":[["Romanian Deadlift (2x5-6)","6x100-6x110"],["Wide Grip Row (3x6-8)","8x70-8x77-7x77"],["Lat Pulldown (3x6-8)","8x77-8x77-8x84"],["Cable Curl (2x6-8)","10x40-8x45"],["Hammer Curl X Z Reverse Curl (2x8-10)","10x17,5/Yok.-10x17,5/Yok."],["Leg Extansion (2x6-8)","Yok."],["Leg Curl (1x8-10)","Yok."],["Calf Raises (3x10)","Yok."]]},{"p":"1. Dönem","d":"16.03.2026","s":"2026-03-16","g":"PAZARTESİ","e":[["Incline Press (2x5-6)","6x60-4x65-8x55"],["Chest Press (2x5-6)","8x75-8x80"],["Chest Fly Machine (1x6-8)","10x75"],["Shoulder Press Machine (2x6-8)","8x85-7x90"],["Lateral Raise (3x8-10)","15x10-10x15-10x15"],["Triceps Pushdown (2x6-8)","10x60-10x65"],["Overhead Rope Extension (2x8-10)","10x55-9x60"],["Cable Crunch X Leg Pull (3x10)","12x75-12x75-12x75/20xBw-20xBw-20xBw-20xBw"]]},{"p":"1. Dönem","d":"17.03.2026","s":"2026-03-17","g":"SALI","e":[["Chest Supported Dumbell Row (2x8-10)","12x30-12x35"],["Lat Pulldown (2x6-8)","8x84-8x84"],["Wide Grip Row (3x6-8)","8x77-8x77-8x77"],["Incline Dumbell Curl (2x6-8)","8x12,5-8x12,5"],["Cable Curl (2x6-8)","Preacher8x12,5/10x45-10x45"],["Hammer Curl X Z Reverse Curl (2x8-10)","10x17,5/10x15-10x17,5/10x15"]]},{"p":"1. Dönem","d":"18.03.2026","s":"2026-03-18","g":"ÇARŞAMBA","e":[["Leg Press (2x6-8)","Yok."],["Squat (2x6-8)","Yok."],["Leg Extansion (2x8-10)","Yok."],["Leg Curl (3x8-10)","Yok."],["Calf Raises (3x10)","Yok."]]},{"p":"1. Dönem","d":"20.03.2026","s":"2026-03-20","g":"CUMA","e":[["Shoulder Press Machine (2x6-8)","Bayram."],["Lateral Raise (3x8-10)","Bayram."],["Smithmachine Incline Press (2x5-6)","Bayram."],["Chest Fly Machine (2x6-8)","Bayram."],["Rear Delt Fly Machine (2x8-10)","Bayram."],["Triceps Pushdown (2x6-8)","Bayram."],["Overhead Rope Extension (2x8-10)","Bayram."],["Cable Crunch X Leg Raise(3x10)","Bayram."]]},{"p":"1. Dönem","d":"21.03.2026","s":"2026-03-21","g":"CUMARTESİ","e":[["Romanian Deadlift (2x5-6)","Bayram."],["Wide Grip Row (3x6-8)","Bayram."],["Lat Pulldown (3x6-8)","Bayram."],["Cable Curl (2x6-8)","Bayram."],["Hammer Curl X Z Reverse Curl (2x8-10)","Bayram."],["Leg Extansion (2x6-8)","Bayram."],["Leg Curl (1x8-10)","Bayram."],["Calf Raises (3x10)","Bayram."]]},{"p":"1. Dönem","d":"23.03.2026","s":"2026-03-23","g":"PAZARTESİ","e":[["Incline Press (2x5-6)","6x60-4x65-8x55"],["Chest Press (2x5-6)","8x75-8x80"],["Chest Fly Machine (1x6-8)","8x75"],["Shoulder Press Machine (2x6-8)","8x80-8x85"],["Lateral Raise (3x8-10)","15x10-10x15-10x15"],["Triceps Pushdown (2x6-8)","7x70-7x70"],["Overhead Rope Extension (2x8-10)","10x50-9x55"],["Cable Crunch X Leg Pull (3x10)","12x75-12x75-12x75/15xBw-15xBw-15xBw-15xBw"]]},{"p":"1. Dönem","d":"24.03.2026","s":"2026-03-24","g":"SALI","e":[["Chest Supported Dumbell Row (2x8-10)","12x30-8x35-7x35"],["Lat Pulldown (2x6-8)","8x84-8x84"],["Wide Grip Row (3x6-8)","7xBw/1x120/8x65-8x65-8x70"],["Incline Dumbell Curl (2x6-8)","10x12,5-10x12,5"],["Cable Curl (2x6-8)","8x45-10x40-7x40"],["Hammer Curl X Z Reverse Curl (2x8-10)","10x15/10x15-10x15/8x15"]]},{"p":"1. Dönem","d":"25.03.2026","s":"2026-03-25","g":"ÇARŞAMBA","e":[["Leg Press (2x6-8)","Yok."],["Squat (2x6-8)","Yok."],["Leg Extansion (2x8-10)","Yok."],["Leg Curl (3x8-10)","Yok."],["Calf Raises (3x10)","Yok."]]},{"p":"1. Dönem","d":"27.03.2026","s":"2026-03-27","g":"CUMA","e":[["Shoulder Press Machine (2x6-8)","8x95-6x100-8x90"],["Lateral Raise (3x8-10)","12x10-12x10-12x15"],["Smithmachine Incline Press (2x5-6)","6x55-6x55-5x60"],["Chest Fly Machine (2x6-8)","8x65-8x70"],["Rear Delt Fly Machine (2x8-10)","10x45-10x50"],["Triceps Pushdown (2x6-8)","9x60-8x65"],["Overhead Rope Extension (2x8-10)","8x50-10x50"],["Cable Crunch X Leg Raise(3x10)","12x75-12x75-12x75/12xBw-15xBw-15xBw"]]},{"p":"1. Dönem","d":"28.03.2026","s":"2026-03-28","g":"CUMARTESİ","e":[["Romanian Deadlift (2x5-6)","1x115-1x135-1x150(pr)"],["Wide Grip Row (3x6-8)","(2.)8x70-8x70-8x70"],["Lat Pulldown (3x6-8)","8x84-8x84-8x84"],["Cable Curl (2x6-8)","10x42-8x49"],["Hammer Curl X Z Reverse Curl (2x8-10)","10x15/10x15-10x15/10x15"],["Leg Extansion (2x6-8)","10x80"],["Leg Curl (1x8-10)","8x50"],["Calf Raises (3x10)","Yok."]]},{"p":"1. Dönem","d":"30.03.2026","s":"2026-03-30","g":"PAZARTESİ","e":[["Incline Press (2x5-6)","6x60-4x65-8x55"],["Chest Press (2x5-6)","8x80-6x80"],["Chest Fly Machine (1x6-8)","8x75"],["Shoulder Press Machine (2x6-8)","8x90-8x90"],["Lateral Raise (3x8-10)","12x10-12x15-10x15"],["Triceps Pushdown (2x6-8)","8x65-7x70"],["Overhead Rope Extension (2x8-10)","8x50-7x50"],["Cable Crunch X Leg Pull (3x10)","12x75-12x75-12x75/15xBw-15xBw-15xBw"]]},{"p":"1. Dönem","d":"31.03.2026","s":"2026-03-31","g":"SALI","e":[["Chest Supported Dumbell Row (2x8-10)","10x35-10x35"],["Lat Pulldown (2x6-8)","(Eski)8x80-7x80"],["Wide Grip Row (3x6-8)","8x65-8x70-8x70"],["Incline Dumbell Curl (2x6-8)","9x12,5-9x12,5"],["Cable Curl (2x6-8)","10x40-8x45"],["Hammer Curl X Z Reverse Curl (2x8-10)","10x17,5/10x15-10x17,5/10x15"]]},{"p":"1. Dönem","d":"01.04.2026","s":"2026-04-01","g":"ÇARŞAMBA","e":[["Leg Press (2x6-8)","Yok."],["Squat (2x6-8)","Yok."],["Leg Extansion (2x8-10)","Yok."],["Leg Curl (3x8-10)","Yok."],["Calf Raises (3x10)","Yok."]]},{"p":"1. Dönem","d":"03.04.2026","s":"2026-04-03","g":"CUMA","e":[["Shoulder Press Machine (2x6-8)","8x100-6x105"],["Lateral Raise (3x8-10)","12x10-10x15-10x15"],["Smithmachine Incline Press (2x5-6)","6x60-4x65-6x55"],["Chest Fly Machine (2x6-8)","8x70-8x75"],["Rear Delt Fly Machine (2x8-10)","10x50-10x50"],["Triceps Pushdown (2x6-8)","8x65-8x65"],["Overhead Rope Extension (2x8-10)","8x50-8x55"],["Cable Crunch X Leg Raise(3x10)","12x75-12x75-12x75/15xBw-15xBw-15xBw"]]},{"p":"1. Dönem","d":"04.04.2026","s":"2026-04-04","g":"CUMARTESİ","e":[["Romanian Deadlift (2x5-6)","Sınav."],["Wide Grip Row (3x6-8)","Sınav."],["Lat Pulldown (3x6-8)","Sınav."],["Cable Curl (2x6-8)","Sınav."],["Hammer Curl X Z Reverse Curl (2x8-10)","Sınav."],["Leg Extansion (2x6-8)","Sınav."],["Leg Curl (1x8-10)","Sınav."],["Calf Raises (3x10)","Sınav."]]},{"p":"1. Dönem","d":"06.04.2026","s":"2026-04-06","g":"PAZARTESİ","e":[["Incline Press (2x5-6)","6x60-6x65-4x65"],["Chest Press (2x5-6)","8x80-7x85"],["Chest Fly Machine (1x6-8)","8x80"],["Shoulder Press Machine (2x6-8)","8x95-7x95"],["Lateral Raise (3x8-10)","12x10-10x15-10x15"],["Triceps Pushdown (2x6-8)","8x65-8x70"],["Overhead Rope Extension (2x8-10)","8x50-8x55"],["Cable Crunch X Leg Pull (3x10)","12x75-12x75-12x75/15xBw-15xBw-15xBw"]]},{"p":"1. Dönem","d":"07.04.2026","s":"2026-04-07","g":"SALI","e":[["Chest Supported Dumbell Row (2x8-10)","10x35-10x35"],["Lat Pulldown (2x6-8)","8x84-8x84"],["Wide Grip Row (3x6-8)","8x70-8x70-8x75"],["Incline Dumbell Curl (2x6-8)","10x12,5-9x12,5"],["Cable Curl (2x6-8)","10x40-10x40"],["Hammer Curl X Z Reverse Curl (2x8-10)","10x17,5/10x15-10x17,5/10x15"]]},{"p":"1. Dönem","d":"08.04.2026","s":"2026-04-08","g":"ÇARŞAMBA","e":[["Leg Press (2x6-8)","Yok."],["Squat (2x6-8)","Yok."],["Leg Extansion (2x8-10)","Yok."],["Leg Curl (3x8-10)","Yok."],["Calf Raises (3x10)","Yok."]]},{"p":"1. Dönem","d":"10.04.2026","s":"2026-04-10","g":"CUMA","e":[["Shoulder Press Machine (2x6-8)","8x100-8x105"],["Lateral Raise (3x8-10)","12x10-10x15-10x15"],["Smithmachine Incline Press (2x5-6)","6x60-6x55-6x55"],["Chest Fly Machine (2x6-8)","8x70-7x75"],["Rear Delt Fly Machine (2x8-10)","10x50-10x55"],["Triceps Pushdown (2x6-8)","8x65-8x70"],["Overhead Rope Extension (2x8-10)","8x50-8x55"],["Cable Crunch X Leg Raise(3x10)","12x75-12x75-12x75/15-15-15"]]},{"p":"1. Dönem","d":"11.04.2026","s":"2026-04-11","g":"CUMARTESİ","e":[["Romanian Deadlift (2x5-6)","6x110-6x120"],["Wide Grip Row (3x6-8)","8x70-8x75-8x75"],["Lat Pulldown (3x6-8)","8x84-8x84-8x84"],["Cable Curl (2x6-8)","10x40-9x45"],["Hammer Curl X Z Reverse Curl (2x8-10)","10x17,5/10x15-10x17,5/10x15"],["Leg Extansion (2x6-8)","8x80-8x90"],["Leg Curl (1x8-10)","8x60"],["Calf Raises (3x10)","Yok."]]},{"p":"1. Dönem","d":"13.04.2026","s":"2026-04-13","g":"PAZARTESİ","e":[["Incline Press (2x5-6)","6x60-6x65-7x70"],["Chest Press (2x5-6)","8x80-7x85"],["Chest Fly Machine (1x6-8)","9x80"],["Shoulder Press Machine (2x6-8)","8x90-7x95"],["Lateral Raise (3x8-10)","12x10-10x15-10x15"],["Triceps Pushdown (2x6-8)","8x65-8x70"],["Overhead Rope Extension (2x8-10)","8x55-10x55"],["Cable Crunch X Leg Pull (3x10)","12x75-12x75-12x75/15-15-10(yavas)"]]},{"p":"1. Dönem","d":"14.04.2026","s":"2026-04-14","g":"SALI","e":[["Chest Supported Dumbell Row (2x8-10)","(Form) 10x20-10x25-10x25"],["Lat Pulldown (2x6-8)","8x84-7x77"],["Wide Grip Row (3x6-8)","Tekli 9x55-9x65"],["Incline Dumbell Curl (2x6-8)","10x12,5-6x12,5"],["Cable Curl (2x6-8)","8x40-8x45"],["Hammer Curl X Z Reverse Curl (2x8-10)","8x17,5-8x15/8x17,5-10x15"]]},{"p":"1. Dönem","d":"15.04.2026","s":"2026-04-15","g":"ÇARŞAMBA","e":[["Leg Press (2x6-8)","Yok."],["Squat (2x6-8)","Yok."],["Leg Extansion (2x8-10)","Yok."],["Leg Curl (3x8-10)","Yok."],["Calf Raises (3x10)","Yok."]]},{"p":"1. Dönem","d":"17.04.2026","s":"2026-04-17","g":"CUMA","e":[["Shoulder Press Machine (2x6-8)","8x100-8x105"],["Lateral Raise (3x8-10)","12x10-12x15-12x15"],["Smithmachine Incline Press (2x5-6)","6x65-6(2)x70"],["Chest Fly Machine (2x6-8)","8x70-9x75"],["Rear Delt Fly Machine (2x8-10)","10x50-10x55"],["Triceps Pushdown (2x6-8)","8x65-8x70"],["Overhead Rope Extension (2x8-10)","8x55-8x55"],["Cable Crunch X Leg Raise(3x10)","12x75-2x75-12x75/10(3)-10x(6)-10(10)"]]},{"p":"1. Dönem","d":"18.04.2026","s":"2026-04-18","g":"CUMARTESİ","e":[["Romanian Deadlift (2x5-6)","Sınav."],["Wide Grip Row (3x6-8)","Sınav."],["Lat Pulldown (3x6-8)","Sınav."],["Cable Curl (2x6-8)","Sınav."],["Hammer Curl X Z Reverse Curl (2x8-10)","Sınav."],["Leg Extansion (2x6-8)","Sınav."],["Leg Curl (1x8-10)","Sınav."],["Calf Raises (3x10)","Sınav."]]},{"p":"1. Dönem","d":"20.04.2026","s":"2026-04-20","g":"PAZARTESİ","e":[["Incline Press (2x5-6)","5(6)x75-6(7)x70"],["Chest Press (2x5-6)","8x80-8x90"],["Chest Fly Machine (1x6-8)","10x75"],["Shoulder Press Machine (2x6-8)","8x95-7x95"],["Lateral Raise (3x8-10)","12x10-12x15-8x15"],["Triceps Pushdown (2x6-8)","8x65-8x70"],["Overhead Rope Extension (2x8-10)","8x55-8x60"],["Cable Crunch X Leg Pull (3x10)","12x75-12x75-12x75/10(10)-10(10)-10(10)"]]},{"p":"1. Dönem","d":"21.04.2026","s":"2026-04-21","g":"SALI","e":[["Chest Supported Dumbell Row (2x8-10)","8x20-8x25-8x27,5"],["Lat Pulldown (2x6-8)","8x84-8x84"],["Wide Grip Row (3x6-8)","8x75-8x75"],["Incline Dumbell Curl (2x6-8)","8x12,5-6x12,5"],["Cable Curl (2x6-8)","8x40-8x45"],["Hammer Curl X Z Reverse Curl (2x8-10)","8x17,5/8x15-8x17,5-8x15"]]},{"p":"1. Dönem","d":"22.04.2026","s":"2026-04-22","g":"ÇARŞAMBA","e":[["Leg Press (2x6-8)","Yok."],["Squat (2x6-8)","Yok."],["Leg Extansion (2x8-10)","Yok."],["Leg Curl (3x8-10)","Yok."],["Calf Raises (3x10)","Yok."]]},{"p":"1. Dönem","d":"24.04.2026","s":"2026-04-24","g":"CUMA","e":[["Shoulder Press Machine (2x6-8)","8x105-8x105"],["Lateral Raise (3x8-10)","12x10-12x15-12x15"],["Smithmachine Incline Press (2x5-6)","5x70-8x65"],["Chest Fly Machine (2x6-8)","8x75-8x75"],["Rear Delt Fly Machine (2x8-10)","10x50-10x55"],["Triceps Pushdown (2x6-8)","8x65-8x70-8x75"],["Overhead Rope Extension (2x8-10)","8x55-8x55"],["Cable Crunch X Leg Raise(3x10)","12x75-12x75-12x75/10(10)-10(10)-10(10)"]]},{"p":"1. Dönem","d":"25.04.2026","s":"2026-04-25","g":"CUMARTESİ","e":[["Romanian Deadlift (2x5-6)","5x125-1x140"],["Wide Grip Row (3x6-8)","8x70-8x75-8x75"],["Lat Pulldown (3x6-8)","8x84-8x84-6x84"],["Cable Curl (2x6-8)","8x45-8x45"],["Hammer Curl X Z Reverse Curl (2x8-10)","10x17,5/10x15-10x17,5/10x15"],["Leg Extansion (2x6-8)","Yok."],["Leg Curl (1x8-10)","Yok."],["Calf Raises (3x10)","Yok."]]},{"p":"1. Dönem","d":"27.04.2026","s":"2026-04-27","g":"PAZARTESİ","e":[["Incline Press (2x5-6)","6x70-6x75"],["Chest Press (2x5-6)","8x85-6x85"],["Chest Fly Machine (1x6-8)","8x75-6x75"],["Shoulder Press Machine (2x6-8)","8x95-5x95-8x80"],["Lateral Raise (3x8-10)","Ters 12x5-12x10 Düz 10x10-10x15-7(8)x20"],["Triceps Pushdown (2x6-8)","8x70-8x75-7x75"],["Overhead Rope Extension (2x8-10)","8x55-8x60"],["Cable Crunch X Leg Pull (3x10)","12x75-12x75-12x75/10(10)-10(10)-10(10)"]]},{"p":"1. Dönem","d":"28.04.2026","s":"2026-04-28","g":"SALI","e":[["Chest Supported Dumbell Row (2x8-10)","8x27,5-8x27,5"],["Lat Pulldown (2x6-8)","75lik 8x75-8x75-7x75"],["Wide Grip Row (3x6-8)","8x77-8x77"],["Incline Dumbell Curl (2x6-8)","8x12,5-9x12,5"],["Cable Curl (2x6-8)","8x45-8x50"],["Hammer Curl X Z Reverse Curl (2x8-10)","8x17,5/8x15-8x17,5/8x15-0/20x15"]]},{"p":"1. Dönem","d":"29.04.2026","s":"2026-04-29","g":"ÇARŞAMBA","e":[["Leg Press (2x6-8)","Yok."],["Squat (2x6-8)","Yok."],["Leg Extansion (2x8-10)","Yok."],["Leg Curl (3x8-10)","Yok."],["Calf Raises (3x10)","Yok."]]},{"p":"1. Dönem","d":"01.05.2026","s":"2026-05-01","g":"CUMA","e":[["Shoulder Press Machine (2x6-8)","8x110-8x110"],["Lateral Raise (3x8-10)","Dumbell 10x10-10x12,5-8x15"],["Smithmachine Incline Press (2x5-6)","6x70-4x75-6x65"],["Chest Fly Machine (2x6-8)","8x75-6x75"],["Rear Delt Fly Machine (2x8-10)","10x55-10x55"],["Triceps Pushdown (2x6-8)","8x75-8x75"],["Overhead Rope Extension (2x8-10)","Form 8x45-6x55"],["Cable Crunch X Leg Raise(3x10)","12x75-12x75-12x75/10(10)x10(10)x10(5)"]]},{"p":"1. Dönem","d":"02.05.2026","s":"2026-05-02","g":"CUMARTESİ","e":[["Romanian Deadlift (2x5-6)","0.5-145-4x110-4x110"],["Wide Grip Row (3x6-8)","8x70-8x75-8x75"],["Lat Pulldown (3x6-8)","8x84-8x84-6x84"],["Cable Curl (2x6-8)","8x45-8x50"],["Hammer Curl X Z Reverse Curl (2x8-10)","8x17,5/8x15-8x17,5-8x15"]]},{"p":"2. Dönem","d":"04.05.2026","s":"2026-05-04","g":"PAZARTESİ 1.Push","e":[["Incline Bench Press (2x5-6)","6x70-6x75"],["Chest Press Machine (2x6-8)","8x75-8x80"],["Pec Deck Fly (2x6-8)","8x75-9x80"],["Shoulder Press Machine (2x6-8)","8x90-7x95"],["Cable Lateral Raise (B 2x10-12) (F 3x 8-10)","10x10-10x10/10x15-10x15-8x20"],["Rear Delt Fly (3x6-8)","10x55-8x60-8x60"],["Triceps Pushdown (2x6-8)","8x75-8x75"],["Overhead Triceps Extension (2x6-8)","8x50-8x55"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Leg Raise (3x10)","10(10)x10(10)-10(10)"]]},{"p":"2. Dönem","d":"05.05.2026","s":"2026-05-05","g":"SALI 1.Pull","e":[["Chest Supported Dumbell Row (2x6-8)","8x30-8x30"],["Lat Pulldown (2x6-8)","8x84-8x84"],["Wide Grip Row (2x6-8)","8x75-8x75"],["Incline Dumbell Curl (2x6-8)","10x12,5-9x12,5"],["Cable Curl (2x6-8)","8x45-7x55"],["Hammer Curl X Z Reverse Curl (1x8-10)","8x17,5-8x15/8x20-8x15"]]},{"p":"2. Dönem","d":"06.05.2026","s":"2026-05-06","g":"ÇARŞAMBA Leg","e":[["Leg Press (2x6-8)","Yok."],["Squat (2x6-8)","Yok."],["Leg Extension (2x8-10)","Yok."],["Leg Curl (2x8-10)","Yok."],["Calf Raise (3x10)","Yok."]]},{"p":"2. Dönem","d":"08.05.2026","s":"2026-05-08","g":"CUMA 2.Push","e":[["Shoulder Press Machine (2x6-8)","8x110-8x110"],["Dumbell Lateral Raise (3x8-10)","10x12,5-10x12,5-10x15"],["Dumbell Chest Press (2x6-8)","10x20-9x22,5"],["Incline Chest Press (2x6-8)","8x85-7x90"],["Pec Deck Fly (2x6-8)","8x75-8x80"],["Triceps Pushdown (2x6-8)","8x75-7x75"],["Overhead Triceps Extension (3x6-8)","8x50-10x55-10x55"],["Shrug (3x8-10)","10x22,5-8x30-8x30"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Leg Raise (3x10)","10(10)-10(10)-10(6)"]]},{"p":"2. Dönem","d":"09.05.2026","s":"2026-05-09","g":"CUMARTESİ 2.Pull","e":[["Romanian Deadlift (2x5-6)","1x140-4x120-4x120"],["Wide Grip Row (3x6-8)","8x77-8x77-8x84"],["Lat Pulldown (3x6-8)","8x84-8x84-7x84"],["Dumbell Curl (2x6-8)","8x12,5-8x15"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x17,5/9x15"],["Leg Extansion (2x6-8)","8x80-8x85"],["Leg Curl (1x8-10)","8x55"],["Calf Raises (3x10)","10x40-10x80-10x80"]]},{"p":"2. Dönem","d":"11.05.2026","s":"2026-05-11","g":"PAZARTESİ 1.Push","e":[["Incline Bench Press (2x5-6)","6x75-6x75"],["Chest Press Machine (2x6-8)","8x80-8x80"],["Pec Deck Fly (2x6-8)","8x80-8x80"],["Shoulder Press Machine (2x6-8)","8x95-8x100"],["Cable Lateral Raise (B 2x10-12) (F 3x 8-10)","12x10-12x10/10x15-10x15-10x20"],["Rear Delt Fly (3x6-8)","Diger makine 10x60-10x60-10x65"],["Triceps Pushdown (2x6-8)","8x75-8x75"],["Overhead Triceps Extension (2x6-8)","10x55-7x60"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Leg Raise (3x10)","10(10)-10(10)/Oblik  10-10"]]},{"p":"2. Dönem","d":"12.05.2026","s":"2026-05-12","g":"SALI 1.Pull","e":[["Chest Supported Dumbell Row (2x6-8)","8x30x9x30"],["Lat Pulldown (2x6-8)","8x84-8x84"],["Wide Grip Row (2x6-8)","8x75-8x75"],["Incline Dumbell Curl (2x6-8)","10x12,5-10x12,5"],["Cable Curl (2x6-8)","10x50-8x50"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x17,5/10x15"]]},{"p":"2. Dönem","d":"13.05.2026","s":"2026-05-13","g":"ÇARŞAMBA Leg","e":[["Leg Press (2x6-8)","Yok."],["Squat (2x6-8)","Yok."],["Leg Extension (2x8-10)","Yok."],["Leg Curl (2x8-10)","Yok."],["Calf Raise (3x10)","Yok."]]},{"p":"2. Dönem","d":"15.05.2026","s":"2026-05-15","g":"CUMA 2.Push","e":[["Shoulder Press Machine (2x6-8)","8x110-7x110"],["Dumbell Lateral Raise (3x8-10)","10x12,5-10x12,5-10x15"],["Dumbell Chest Press (2x6-8)","10x20-9x22,5"],["Incline Chest Press (2x6-8)","8x85-8x90"],["Pec Deck Fly (2x6-8)","8x75-8x80"],["Triceps Pushdown (2x6-8)","8x75-7x75"],["Overhead Triceps Extension (3x6-8)","8x50-8x55-9x55"],["Shrug (3x8-10)","10x25-10x30-10x30"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Leg Raise (3x10)","10(10)-10(10)"]]},{"p":"2. Dönem","d":"16.05.2026","s":"2026-05-16","g":"CUMARTESİ 2.Pull","e":[["Romanian Deadlift (2x5-6)","1x145-4x120-4x120"],["Wide Grip Row (3x6-8)","8x75-8x75-8x75"],["Lat Pulldown (3x6-8)","8x84-8x84-7x84"],["Dumbell Curl (2x6-8)","8x15-7x15"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x17,5/9x15"],["Leg Extansion (2x6-8)","8x85-8x85"],["Leg Curl (1x8-10)","8x55"],["Calf Raises (3x10)","8x60-10x80-10x80"]]},{"p":"2. Dönem","d":"18.05.2026","s":"2026-05-18","g":"PAZARTESİ 1.Push","e":[["Incline Bench Press (2x5-6)","6x75-6x75"],["Chest Press Machine (2x6-8)","8x80-7x85"],["Pec Deck Fly (2x6-8)","8x80-5x80"],["Shoulder Press Machine (2x6-8)","8x95-6x100"],["Cable Lateral Raise (B 2x10-12) (F 3x 8-10)","12x10-12x10/10x15-10x15-10x20"],["Rear Delt Fly (3x6-8)","Diger makine 10x60-10x60-10x65"],["Triceps Pushdown (2x6-8)","9x75-8x75"],["Overhead Triceps Extension (2x6-8)","10x55-10x60"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Leg Raise (3x10)","10(10)-10(10)"]]},{"p":"2. Dönem","d":"19.05.2026","s":"2026-05-19","g":"SALI 1.Pull","e":[["Chest Supported Dumbell Row (2x6-8)","10x30-8x30"],["Lat Pulldown (2x6-8)","8x84-7x91"],["Wide Grip Row (2x6-8)","8x75-8x80"],["Incline Dumbell Curl (2x6-8)","10x12,5-10x12,5"],["Cable Curl (2x6-8)","10x50-10x50"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x17,5/10x15"]]},{"p":"2. Dönem","d":"20.05.2026","s":"2026-05-20","g":"ÇARŞAMBA Leg","e":[["Leg Press (2x6-8)","Yok."],["Squat (2x6-8)","Yok."],["Leg Extension (2x8-10)","Yok."],["Leg Curl (2x8-10)","Yok."],["Calf Raise (3x10)","Yok."]]},{"p":"2. Dönem","d":"22.05.2026","s":"2026-05-22","g":"CUMA 2.Push","e":[["Shoulder Press Machine (2x6-8)","8x110-8x110"],["Dumbell Lateral Raise (3x8-10)","10x12,5-10x15-10x15/15x7,5"],["Dumbell Chest Press (2x6-8)","11x22,5-12x22,5"],["Incline Chest Press (2x6-8)","6x85-8x80"],["Pec Deck Fly (2x6-8)","9x75-9x75"],["Triceps Pushdown (2x6-8)","8x75-8x75"],["Overhead Triceps Extension (3x6-8)","10x50-10x55-8x55"],["Shrug (3x8-10)","10x30-10x30-10x30"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Leg Raise (3x10)","10(10)-10(15)/10-10-12x8"]]},{"p":"2. Dönem","d":"23.05.2026","s":"2026-05-23","g":"CUMARTESİ 2.Pull","e":[["Romanian Deadlift (2x5-6)","1x150-4x125-4x125"],["Wide Grip Row (3x6-8)","8x75-8x75-8x80"],["Lat Pulldown (3x6-8)","8x84-8x84-8x84"],["Dumbell Curl (2x6-8)","8x15-10x15"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x17,5/10x15"],["Leg Extansion (2x6-8)","8x85-6x90"],["Leg Curl (1x8-10)","8x60"],["Calf Raises (3x10)","10x60-10x90-10x90"]]},{"p":"2. Dönem","d":"25.05.2026","s":"2026-05-25","g":"PAZARTESİ 1.Push","e":[["Incline Bench Press (2x5-6)","3(6)x80-8x70"],["Chest Press Machine (2x6-8)","8x80-8x80"],["Pec Deck Fly (2x6-8)","8x80 Diğeri 8x80-7x80"],["Shoulder Press Machine (2x6-8)","8x95-5x100"],["Cable Lateral Raise (B 2x10-12) (F 3x 8-10)","10x10-10x15/10x15-10x20-10x20"],["Rear Delt Fly (3x6-8)","10x60-10x65-10x65"],["Triceps Pushdown (2x6-8)","10x75-10x75"],["Overhead Triceps Extension (2x6-8)","12x55-12x60"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Leg Raise (3x10)","10(15)-10(15)/10x12-10x12"]]},{"p":"2. Dönem","d":"26.05.2026","s":"2026-05-26","g":"SALI 1.Pull","e":[["Chest Supported Dumbell Row (2x6-8)","10x30-10x30"],["Lat Pulldown (2x6-8)","8x91-7x91"],["Wide Grip Row (2x6-8)","8x80-8x75"],["Incline Dumbell Curl (2x6-8)","10x12,5-7x15"],["Cable Curl (2x6-8)","10x50-10x50"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x17,5/10x15"]]},{"p":"2. Dönem","d":"27.05.2026","s":"2026-05-27","g":"ÇARŞAMBA Leg","e":[["Leg Press (2x6-8)","Yok."],["Squat (2x6-8)","Yok."],["Leg Extension (2x8-10)","Yok."],["Leg Curl (2x8-10)","Yok."],["Calf Raise (3x10)","Yok."]]},{"p":"2. Dönem","d":"29.05.2026","s":"2026-05-29","g":"CUMA 2.Push","e":[["Shoulder Press Machine (2x6-8)","Bayram."],["Dumbell Lateral Raise (3x8-10)","Bayram."],["Dumbell Chest Press (2x6-8)","Bayram."],["Incline Chest Press (2x6-8)","Bayram."],["Pec Deck Fly (2x6-8)","Bayram."],["Triceps Pushdown (2x6-8)","Bayram."],["Overhead Triceps Extension (3x6-8)","Bayram."],["Shrug (3x8-10)","Bayram."],["Cable Crunch (3x12)","Bayram."],["Leg Raise (3x10)","Bayram."]]},{"p":"2. Dönem","d":"30.05.2026","s":"2026-05-30","g":"CUMARTESİ 2.Pull","e":[["Romanian Deadlift (2x5-6)","Bayram."],["Wide Grip Row (3x6-8)","Bayram."],["Lat Pulldown (3x6-8)","Bayram."],["Dumbell Curl (2x6-8)","Bayram."],["Hammer Curl X Z Reverse Curl (1x8-10)","Bayram."],["Leg Extansion (2x6-8)","Bayram."],["Leg Curl (1x8-10)","Bayram."],["Calf Raises (3x10)","Bayram."]]},{"p":"2. Dönem","d":"01.06.2026","s":"2026-06-01","g":"PAZARTESİ 1.Push","e":[["Incline Bench Press (2x5-6)","3(6)x80-8x70"],["Chest Press Machine (2x6-8)","8x80-8x80"],["Pec Deck Fly (2x6-8)","8x80-8x80"],["Shoulder Press Machine (2x6-8)","7x95-8x85"],["Cable Lateral Raise (B 2x10-12) (F 3x 8-10)","10x10-10x15/10x15-10x20-10x20"],["Rear Delt Fly (3x6-8)","10x60-10x65-10x65"],["Triceps Pushdown (2x6-8)","10x75-10x75"],["Overhead Triceps Extension (2x6-8)","12x55-8x60"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Leg Raise (3x10)","10(15)-10(15)/10x12-10x12 10 Dips"]]},{"p":"2. Dönem","d":"02.06.2026","s":"2026-06-02","g":"SALI 1.Pull","e":[["Chest Supported Dumbell Row (2x6-8)","10x30-10x30"],["Lat Pulldown (2x6-8)","8x91-5x91"],["Wide Grip Row (2x6-8)","8x75-8x75"],["Incline Dumbell Curl (2x6-8)","10x12,5-8x15"],["Cable Curl (2x6-8)","10x50-7x55"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x17,5/10x15"]]},{"p":"2. Dönem","d":"03.06.2026","s":"2026-06-03","g":"ÇARŞAMBA Leg","e":[["Leg Press (2x6-8)","Yok."],["Squat (2x6-8)","Yok."],["Leg Extension (2x8-10)","Yok."],["Leg Curl (2x8-10)","Yok."],["Calf Raise (3x10)","Yok."]]},{"p":"2. Dönem","d":"05.06.2026","s":"2026-06-05","g":"CUMA 2.Push","e":[["Shoulder Press Machine (2x6-8)","8x110-7x110"],["Dumbell Lateral Raise (3x8-10)","10x12,5-10x15-10x15/20x7,5"],["Dumbell Chest Press (2x6-8)","10x22,5-10x22,5"],["Incline Chest Press (2x6-8)","10x80-7x85"],["Pec Deck Fly (2x6-8)","8x75-8x75"],["Triceps Pushdown (2x6-8)","10x75-8x75"],["Overhead Triceps Extension (3x6-8)","12x55-10x55-8x60"],["Shrug (3x8-10)","10x30-10x30-10x30"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Leg Raise (3x10)","10(20)-10(20)/10x12-10x12"]]},{"p":"2. Dönem","d":"06.06.2026","s":"2026-06-06","g":"CUMARTESİ 2.Pull","e":[["Romanian Deadlift (2x5-6)","1x160-4x125-4x125"],["Wide Grip Row (3x6-8)","8x77-8x77-8x84"],["Lat Pulldown (3x6-8)","8x84-7x91"],["Dumbell Curl (2x6-8)","10x15-10x15"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x17,5/8x15"],["Leg Extansion (2x6-8)","Yok."],["Leg Curl (1x8-10)","Yok."],["Calf Raises (3x10)","Yok."]]},{"p":"2. Dönem","d":"08.06.2026","s":"2026-06-08","g":"PAZARTESİ 1.Push","e":[["Incline Bench Press (2x5-6)","4x80-7x70"],["Chest Press Machine (2x6-8)","8x80-8x85"],["Pec Deck Fly (2x6-8)","8x80-8x80"],["Shoulder Press Machine (2x6-8)","8x90-7x95"],["Cable Lateral Raise (B 2x10-12) (F 3x 8-10)","10x10-10x15-10x15/10x20-10x20"],["Rear Delt Fly (3x6-8)","10x65-10x65-10x65"],["Triceps Pushdown (2x6-8)","9x75-9x75"],["Overhead Triceps Extension (2x6-8)","7x55(Kablobozuk)-10x60"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Leg Raise (3x10)","10(15)-10(10)/10x12-10x12 12 dips"]]},{"p":"2. Dönem","d":"09.06.2026","s":"2026-06-09","g":"SALI 1.Pull","e":[["Chest Supported Dumbell Row (2x6-8)","10x30-10x30"],["Lat Pulldown (2x6-8)","8x91-8x91-6x91"],["Wide Grip Row (2x6-8)","8x77-8x77"],["Incline Dumbell Curl (2x6-8)","10x12,5-5x15"],["Cable Curl (2x6-8)","9x50-10x50"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x17,5/10x15"]]},{"p":"2. Dönem","d":"10.06.2026","s":"2026-06-10","g":"ÇARŞAMBA Leg","e":[["Leg Press (2x6-8)","Yok."],["Squat (2x6-8)","Yok."],["Leg Extension (2x8-10)","Yok."],["Leg Curl (2x8-10)","Yok."],["Calf Raise (3x10)","Yok."]]},{"p":"2. Dönem","d":"12.06.2026","s":"2026-06-12","g":"CUMA 2.Push","e":[["Shoulder Press Machine (2x6-8)","9x110-7x110"],["Dumbell Lateral Raise (3x8-10)","10x12,5-10x15-10x15/20x7,5"],["Dumbell Chest Press (2x6-8)","10x25-10(7)x25"],["Incline Chest Press (2x6-8)","10x80-6x85"],["Pec Deck Fly (2x6-8)","8x75-7x75"],["Triceps Pushdown (2x6-8)","10x75-8x75"],["Overhead Triceps Extension (3x6-8)","10x55-10x60-7x60"],["Shrug (3x8-10)","10x30-10x30-10x30"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Leg Raise (3x10)","10(20)-10(15)/10x12-10x12"]]},{"p":"2. Dönem","d":"13.06.2026","s":"2026-06-13","g":"CUMARTESİ 2.Pull","e":[["Romanian Deadlift (2x5-6)","Sınav."],["Wide Grip Row (3x6-8)","Sınav."],["Lat Pulldown (3x6-8)","Sınav."],["Dumbell Curl (2x6-8)","Sınav."],["Hammer Curl X Z Reverse Curl (1x8-10)","Sınav."],["Leg Extansion (2x6-8)","Sınav."],["Leg Curl (1x8-10)","Sınav."],["Calf Raises (3x10)","Sınav."]]},{"p":"2. Dönem","d":"15.06.2026","s":"2026-06-15","g":"PAZARTESİ 1.Push","e":[["Incline Bench Press (2x5-6)","6(4)x80-6(3)x80"],["Chest Press Machine (2x6-8)","8x85-7x85"],["Pec Deck Fly (2x6-8)","8x80-7x85"],["Shoulder Press Machine (2x6-8)","8x85-8x95"],["Cable Lateral Raise (B 2x10-12) (F 3x 8-10)","10x15-10x15/10x20-10x20-8x25"],["Rear Delt Fly (3x6-8)","10x65-10x65-10x65"],["Triceps Pushdown (2x6-8)","10x75-10x75"],["Overhead Triceps Extension (2x6-8)","8x60-9x60"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Leg Raise (3x10)","10(20)-10(20)/12x12-12x12"]]},{"p":"2. Dönem","d":"16.06.2026","s":"2026-06-16","g":"SALI 1.Pull","e":[["Chest Supported Dumbell Row (2x6-8)","10x30-10x35"],["Lat Pulldown (2x6-8)","8x91x7x91-6x91"],["Wide Grip Row (2x6-8)","8x70-8x75"],["Incline Dumbell Curl (2x6-8)","10x12,5-7x15"],["Cable Curl (2x6-8)","10x50-8x50"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x17,5/10x15"]]},{"p":"2. Dönem","d":"17.06.2026","s":"2026-06-17","g":"ÇARŞAMBA Leg","e":[["Leg Press (2x6-8)","Yok."],["Squat (2x6-8)","Yok."],["Leg Extension (2x8-10)","Yok."],["Leg Curl (2x8-10)","Yok."],["Calf Raise (3x10)","Yok."]]},{"p":"2. Dönem","d":"19.06.2026","s":"2026-06-19","g":"CUMA 2.Push","e":[["Shoulder Press Machine (2x6-8)","8x110-8x110"],["Dumbell Lateral Raise (3x8-10)","10x15-10x15-10x15"],["Dumbell Chest Press (2x6-8)","6x27,5-6x27,5"],["Incline Chest Press (2x6-8)","10x80-6x90"],["Pec Deck Fly (2x6-8)","8x80-8x80"],["Triceps Pushdown (2x6-8)","10x75-10x75"],["Overhead Triceps Extension (3x6-8)","10x60-10x60"],["Shrug (3x8-10)","10x30-10x30-10x30"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Leg Raise (3x10)","10(20)-10(15)/10x12-10x12"]]},{"p":"2. Dönem","d":"20.06.2026","s":"2026-06-20","g":"CUMARTESİ 2.Pull","e":[["Romanian Deadlift (2x5-6)","0.7-165-4x125"],["Wide Grip Row (3x6-8)","8x77-8x77-8x84"],["Lat Pulldown (3x6-8)","8x84-6x91"],["Dumbell Curl (2x6-8)","8x56-8x56"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x17,5/10x15"],["Leg Extansion (2x6-8)","Yok."],["Leg Curl (1x8-10)","Yok."],["Calf Raises (3x10)","Yok."]]},{"p":"2. Dönem","d":"22.06.2026","s":"2026-06-22","g":"PAZARTESİ 1.Push","e":[["Incline Bench Press (2x5-6)","4(6)x80-3(5)x80"],["Chest Press Machine (2x6-8)","8x85-8x85"],["Pec Deck Fly (2x6-8)","8x80-8x85"],["Shoulder Press Machine (2x6-8)","8x90-7x95"],["Cable Lateral Raise (B 2x10-12) (F 3x 8-10)","10x15-10x15/10x20-10x20-8x25"],["Rear Delt Fly (3x6-8)","10x65-10x70-10x70"],["Triceps Pushdown (2x6-8)","10x75-8x75"],["Overhead Triceps Extension (2x6-8)","8x60-10x60"],["Cable Crunch (3x12)","12x75-12x75"],["Leg Raise (3x10)","10(20)-10(15)/12x12-12x12"]]},{"p":"2. Dönem","d":"23.06.2026","s":"2026-06-23","g":"SALI 1.Pull","e":[["Chest Supported Dumbell Row (2x6-8)","10x30-10x35"],["Lat Pulldown (2x6-8)","8x91-8x91-6x91"],["Wide Grip Row (2x6-8)","8x77-8x77"],["Incline Dumbell Curl (2x6-8)","10x12,5-7x15"],["Cable Curl (2x6-8)","9x55-8x50"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x17,5/10x15"]]},{"p":"2. Dönem","d":"24.06.2026","s":"2026-06-24","g":"ÇARŞAMBA Leg","e":[["Leg Press (2x6-8)","Yok."],["Squat (2x6-8)","Yok."],["Leg Extension (2x8-10)","Yok."],["Leg Curl (2x8-10)","Yok."],["Calf Raise (3x10)","Yok."]]},{"p":"2. Dönem","d":"26.06.2026","s":"2026-06-26","g":"CUMA 2.Push","e":[["Shoulder Press Machine (2x6-8)","Okul."],["Dumbell Lateral Raise (3x8-10)","Okul."],["Dumbell Chest Press (2x6-8)","Okul."],["Incline Chest Press (2x6-8)","Okul."],["Pec Deck Fly (2x6-8)","Okul."],["Triceps Pushdown (2x6-8)","Okul."],["Overhead Triceps Extension (3x6-8)","Okul."],["Shrug (3x8-10)","Okul."],["Cable Crunch (3x12)","Okul."],["Leg Raise (3x10)","Okul."]]},{"p":"2. Dönem","d":"27.06.2026 - Dümenden","s":"2026-06-27","g":"CUMARTESİ 2.Pull","e":[["Romanian Deadlift (2x5-6)","Dar row 10x30-10x30"],["Wide Grip Row (3x6-8)","Lat Pulldown 8x80-8x80"],["Lat Pulldown (3x6-8)","Dumbell Curl 10x15-8x15"],["Dumbell Curl (2x6-8)","Hammer X Z 10x17,5/10x15-10x17,5/8x15"],["Calf Raises (3x10)","28.06.2026 Ölçüm Bilek 18cm kol 38.5"]]},{"p":"2. Dönem","d":"29.06.2026 - Düşüş","s":"2026-06-29","g":"PAZARTESİ 1.Push","e":[["Incline Bench Press (2x5-6)","7x70-7x70"],["Chest Press Machine (2x6-8)","8x80-9x90"],["Pec Deck Fly (2x6-8)","10x80-8x85"],["Shoulder Press Machine (2x6-8)","9x90-9x95"],["Cable Lateral Raise (B 2x10-12) (F 3x 8-10)","F 10x15-10x20-10x20-10x20"],["Rear Delt Fly (3x6-8)","10x65-10x75-10x75"],["Triceps Pushdown (2x6-8)","10x75-10x75"],["Overhead Triceps Extension (2x6-8)","8x60-8x60"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Leg Raise (3x10)","10(20)-10(15)-10x12-10x12"]]},{"p":"2. Dönem","d":"30.06.2026","s":"2026-06-30","g":"SALI 1.Pull","e":[["Chest Supported Dumbell Row (2x6-8)","10x35-10x35"],["Lat Pulldown (2x6-8)","8x91-8x91-6x91"],["Wide Grip Row (2x6-8)","8x77-8x77"],["Incline Dumbell Curl (2x6-8)","10x12,5-8x15"],["Cable Curl (2x6-8)","10x50-10x50"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x17,5/7x15"]]},{"p":"2. Dönem","d":"01.07.2026","s":"2026-07-01","g":"ÇARŞAMBA Leg","e":[["Leg Press (2x6-8)","Yok."],["Squat (2x6-8)","Yok."],["Leg Extension (2x8-10)","Yok."],["Leg Curl (2x8-10)","Yok."],["Calf Raise (3x10)","Yok."]]},{"p":"2. Dönem","d":"03.07.2026","s":"2026-07-03","g":"CUMA 2.Push","e":[["Shoulder Press Machine (2x6-8)","8x110-8x110"],["Dumbell Lateral Raise (3x8-10)","10x15-10x15-10x15"],["Dumbell Chest Press (2x6-8)","6x27,5-6x27,5"],["Incline Chest Press (2x6-8)","8x80-7x80"],["Pec Deck Fly (2x6-8)","8x80-6x80 12 dips"],["Triceps Pushdown (2x6-8)","10x75-8x75"],["Overhead Triceps Extension (3x6-8)","8x60-10x60"],["Shrug (3x8-10)","Yok."],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Leg Raise (3x10)","10(20)-10(15)/10x12-10x12"]]},{"p":"2. Dönem","d":"04.07.2026","s":"2026-07-04","g":"CUMARTESİ 2.Pull","e":[["Romanian Deadlift (2x5-6)","superset pushdown/overhead 10x45-10x45-10x50-9x50"]]},{"p":"2. Dönem","d":"06.07.2026 - Tatil","s":"2026-07-06","g":"PAZARTESİ 1.Push","e":[["Incline Bench Press (2x5-6)","Tatil."],["Chest Press Machine (2x6-8)","Tatil."],["Pec Deck Fly (2x6-8)","Tatil."],["Shoulder Press Machine (2x6-8)","Tatil."],["Cable Lateral Raise (B 2x10-12) (F 3x 8-10)","Tatil."],["Rear Delt Fly (3x6-8)","Tatil."],["Triceps Pushdown (2x6-8)","Tatil."],["Overhead Triceps Extension (2x6-8)","Tatil."],["Cable Crunch (3x12)","Tatil."],["Leg Raise (3x10)","Tatil."]]},{"p":"2. Dönem","d":"07.07.2026 - Tatil","s":"2026-07-07","g":"SALI 1.Pull","e":[["Chest Supported Dumbell Row (2x6-8)","Tatil."],["Lat Pulldown (2x6-8)","Tatil."],["Wide Grip Row (2x6-8)","Tatil."],["Incline Dumbell Curl (2x6-8)","Tatil."],["Cable Curl (2x6-8)","Tatil."],["Hammer Curl X Z Reverse Curl (1x8-10)","Tatil."]]},{"p":"2. Dönem","d":"08.07.2026","s":"2026-07-08","g":"ÇARŞAMBA Leg","e":[["Leg Press (2x6-8)","Tatil."],["Squat (2x6-8)","Tatil."],["Leg Extension (2x8-10)","Tatil."],["Leg Curl (2x8-10)","Tatil."],["Calf Raise (3x10)","Tatil."]]},{"p":"2. Dönem","d":"10.07.2026 - Tatil","s":"2026-07-10","g":"CUMA 2.Push","e":[["Shoulder Press Machine (2x6-8)","Tatil."],["Dumbell Lateral Raise (3x8-10)","Tatil."],["Dumbell Chest Press (2x6-8)","Tatil."],["Incline Chest Press (2x6-8)","Tatil."],["Pec Deck Fly (2x6-8)","Tatil."],["Triceps Pushdown (2x6-8)","Tatil."],["Overhead Triceps Extension (3x6-8)","Tatil."],["Shrug (3x8-10)","Tatil."],["Cable Crunch (3x12)","Tatil."],["Leg Raise (3x10)","Tatil."]]},{"p":"2. Dönem","d":"11.07.2026 - Tatil","s":"2026-07-11","g":"CUMARTESİ 2.Pull","e":[["Romanian Deadlift (2x5-6)","Tatil."],["Wide Grip Row (3x6-8)","Tatil."],["Lat Pulldown (3x6-8)","Tatil."],["Dumbell Curl (2x6-8)","Tatil."],["Hammer Curl X Z Reverse Curl (1x8-10)","Tatil."],["Leg Extansion (2x6-8)","Tatil."],["Leg Curl (1x8-10)","Tatil."],["Calf Raises (3x10)","Tatil."]]},{"p":"2. Dönem","d":"13.07.2026","s":"2026-07-13","g":"PAZARTESİ 1.Push","e":[["Incline Bench Press (2x5-6)","6x75-7x75"],["Chest Press Machine (2x6-8)","8x85-7x90 3"],["Pec Deck Fly (2x6-8)","10x80-8x85"],["Shoulder Press Machine (2x6-8)","10x10-10x10/10x15-10x20-10x20"],["Cable Lateral Raise (B 2x10-12) (F 3x 8-10)","8x85-8x95"],["Rear Delt Fly (3x6-8)","10x65-10x70-10x75"],["Triceps Pushdown (2x6-8)","10x75-10x75"],["Overhead Triceps Extension (2x6-8)","10x60-9x60"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Leg Raise (3x10)","10(20)-10(15)/12x12-12x12"]]},{"p":"2. Dönem","d":"14.07.2026","s":"2026-07-14","g":"SALI 1.Pull","e":[["Chest Supported Dumbell Row (2x6-8)","10x35-9x35"],["Lat Pulldown (2x6-8)","8x91-7x91-8x77"],["Wide Grip Row (2x6-8)","8x77-8x77"],["Incline Dumbell Curl (2x6-8)","10x12,5-4x15"],["Cable Curl (2x6-8)","10x45-10x45"],["Hammer Curl X Z Reverse Curl (1x8-10)","8x17,5/10x15"]]},{"p":"2. Dönem","d":"17.07.2026","s":"2026-07-17","g":"CUMA 2.Push","e":[["Shoulder Press Machine (2x6-8)","8x110-7x110"],["Dumbell Lateral Raise (3x8-10)","10x12,5-10x12,5-10x15/15x7,5"],["Dumbell Chest Press (2x6-8)","7x27,5-8x27,5"],["Incline Chest Press (2x6-8)","8x80-8x80"],["Pec Deck Fly (2x6-8)","8x80-8x80"],["Triceps Pushdown (2x6-8)","8x70-8x75"],["Overhead Triceps Extension (3x6-8)","8x55-8x55"],["Shrug (3x8-10)","10x30-10x30-10x30"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Leg Raise (3x10)","10(20)-10(15)/10x12-10x12"]]},{"p":"2. Dönem","d":"18.07.2026","s":"2026-07-18","g":"CUMARTESİ 2.Pull","e":[["Romanian Deadlift (2x5-6)","1x140- 3"],["Wide Grip Row (3x6-8)","8x80-8x80-10x75 1"],["Lat Pulldown (3x6-8)","8x75-7x80 2"],["Dumbell Curl (2x6-8)","10x12,5-10x15"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x15/10x15-8x17,5/10x15"]]},{"p":"2. Dönem","d":"20.07.2026","s":"2026-07-20","g":"PAZARTESİ 1.Push","e":[["Incline Bench Press (2x5-6)","8x75-7x75"],["Chest Press Machine (2x6-8)","8x90-8x90"],["Pec Deck Fly (2x6-8)","8x80-8x85"],["Shoulder Press Machine (2x6-8)","10x10-8x15/10x15-10x15-10x15"],["Cable Lateral Raise (B 2x10-12) (F 3x 8-10)","8x90-8x95"],["Rear Delt Fly (3x6-8)","10x70-10x75-10x75-10x75"],["Triceps Pushdown (2x6-8)","8x75-8x75"],["Overhead Triceps Extension (2x6-8)","8x60-10x60"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Leg Raise (3x10)","10(20)-10(20)/10x12-10x12 12"]]},{"p":"2. Dönem","d":"21.07.2026","s":"2026-07-21","g":"SALI 1.Pull","e":[["Chest Supported Dumbell Row (2x6-8)","10x35-10x35"],["Lat Pulldown (2x6-8)","Düzgün 8x91-8x91-8x84"],["Wide Grip Row (2x6-8)","8x77-8x77"],["Incline Dumbell Curl (2x6-8)","10x12,5-9x12,5"],["Cable Curl (2x6-8)","10x45-10x45"],["Hammer Curl X Z Reverse Curl (1x8-10)","9x17,5/9x15"]]},{"p":"2. Dönem","d":"24.07.2026","s":"2026-07-24","g":"CUMA 2.Push","e":[["Shoulder Press Machine (2x6-8)","8x110-6x110"],["Dumbell Lateral Raise (3x8-10)","10x12,5-10x12,5-10x15/15x7,5"],["Dumbell Chest Press (2x6-8)","8x27,5-8x27,5"],["Incline Chest Press (2x6-8)","10x80-7x80"],["Pec Deck Fly (2x6-8)","Diger Fly 7x80-8x75 10 dips"],["Triceps Pushdown (2x6-8)","Diesel 10x70-10x70-8x70"],["Overhead Triceps Extension (3x6-8)","Diesel 8x56-10x56"],["Shrug (3x8-10)","10x30-10x30-10x30"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Leg Raise (3x10)","10(20)-10(15)/10x12-10x12"]]},{"p":"2. Dönem","d":"27.07.2026","s":"2026-07-27","g":"PAZARTESİ 1.Push","e":[["Incline Bench Press (2x5-6)","5(8)x75-5(8)x75"],["Chest Press Machine (2x6-8)","8x90-8(10)x90"],["Pec Deck Fly (2x6-8)","9x80-5x85"],["Shoulder Press Machine (2x6-8)","10x10-10x15/10x15-10x15-10x20"],["Cable Lateral Raise (B 2x10-12) (F 3x 8-10)","8x90-6x95"],["Rear Delt Fly (3x6-8)","10x75-10x75-10x80"],["Triceps Pushdown (2x6-8)","10x75-8x75"],["Overhead Triceps Extension (2x6-8)","10x55-8x60"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Leg Raise (3x10)","10(10)-10/10x12-10x12"]]},{"p":"2. Dönem","d":"28.07.2026","s":"2026-07-28","g":"SALI 1.Pull","e":[["Chest Supported Dumbell Row (2x6-8)","10x35-10x35"],["Lat Pulldown (2x6-8)","8x91-7x91-6(8)x84"],["Wide Grip Row (2x6-8)","8x77-8x77"],["Incline Dumbell Curl (2x6-8)","10x12,5-8x12,5"],["Cable Curl (2x6-8)","10x45-10x45"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x17,5-10x15"]]},{"p":"2. Dönem","d":"31.07.2026","s":"2026-07-31","g":"CUMA 2.Push","e":[["Shoulder Press Machine (2x6-8)","9x110-6x110"],["Dumbell Lateral Raise (3x8-10)","12x12,5-12x12,5-10x15/20x7,5"],["Dumbell Chest Press (2x6-8)","8x27,5-7x27,5"],["Incline Chest Press (2x6-8)","8x80-8x80"],["Pec Deck Fly (2x6-8)","8x80-7x85 11 dips"],["Triceps Pushdown (2x6-8)","8x75-8x75"],["Overhead Triceps Extension (3x6-8)","8x55-12x55"],["Shrug (3x8-10)","10x30-10x30-10x30"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Leg Raise (3x10)","10(20)-10(15)/10x12-10x12"]]},{"p":"2. Dönem","d":"03.08.2026","s":"2026-08-03","g":"PAZARTESİ 1.Push","e":[["Incline Bench Press (2x5-6)","6(8)x75-5(10)x75"],["Chest Press Machine (2x6-8)","7x90-7x90 Ayar 4"],["Pec Deck Fly (2x6-8)","8x80-6x85"],["Shoulder Press Machine (2x6-8)","10x10-10x15/10x15-10x15-10x20"],["Cable Lateral Raise (B 2x10-12) (F 3x 8-10)","10x90-9x95"],["Rear Delt Fly (3x6-8)","10x75-10x80-10x80"],["Triceps Pushdown (2x6-8)","10x77-10x77"],["Overhead Triceps Extension (2x6-8)","10x56-10x63"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Leg Raise (3x10)","10(20)-10(20)/10x12-10x12 19dips"]]},{"p":"2. Dönem","d":"04.08.2026","s":"2026-08-04","g":"SALI 1.Pull","e":[["Chest Supported Dumbell Row (2x6-8)","10x35-10x35"],["Lat Pulldown (2x6-8)","8x91-5x91-6x84"],["Wide Grip Row (2x6-8)","8x77-10x77"],["Incline Dumbell Curl (2x6-8)","10x12,5-10x12,5"],["Cable Curl (2x6-8)","10x45-10x45"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x17,5/10x15"]]},{"p":"2. Dönem","d":"07.08.2026","s":"2026-08-07","g":"CUMA 2.Push","e":[["Shoulder Press Machine (2x6-8)","8x110-8x110"],["Dumbell Lateral Raise (3x8-10)","12x12,5-12x12,5-12x15/20x7,5"],["Dumbell Chest Press (2x6-8)","7x27,5-8x27,5"],["Incline Chest Press (2x6-8)","10x80-10x80"],["Pec Deck Fly (2x6-8)","8x80-6x85 10 dips"],["Triceps Pushdown (2x6-8)","8x75-8x75"],["Overhead Triceps Extension (3x6-8)","10x55-10x60"],["Shrug (3x8-10)","Yok."],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Leg Raise (3x10)","10(20)-10(20)/10x12-10x12"]]},{"p":"2. Dönem","d":"08.08.2026","s":"2026-08-08","g":"CUMARTESİ 2.Pull","e":[["Romanian Deadlift (2x5-6)","Yok."],["Wide Grip Row (3x6-8)","10x84-10x84-10x84 1"],["Lat Pulldown (3x6-8)","8x84-8x84"],["Dumbell Curl (2x6-8)","10x45-10x50"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x17,5/10x15-10x15"]]},{"p":"2. Dönem","d":"10.08.2026","s":"2026-08-10","g":"PAZARTESİ 1.Push","e":[["Incline Bench Press (2x5-6)","Dumbell 6x27,5-6x27,5"],["Chest Press Machine (2x6-8)","10x90-10x90"],["Pec Deck Fly (2x6-8)","8x80-8x85"],["Shoulder Press Machine (2x6-8)","10x10-10x15/10x15-10x20-10x20"],["Cable Lateral Raise (B 2x10-12) (F 3x 8-10)","8x95-9x95"],["Rear Delt Fly (3x6-8)","10x75-10x75-10x80"],["Triceps Pushdown (2x6-8)","Düz bar 8x65-Kötü V 8x75"],["Overhead Triceps Extension (2x6-8)","Kötu V 10x55-10x55"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Leg Raise (3x10)","10(30)-10(25)/10x12-10x12"]]},{"p":"2. Dönem","d":"11.08.2026","s":"2026-08-11","g":"SALI 1.Pull","e":[["Chest Supported Dumbell Row (2x6-8)","10x35-10x35"],["Lat Pulldown (2x6-8)","8x91-6.5x91-7x84"],["Wide Grip Row (2x6-8)","8x75-8x75"],["Incline Dumbell Curl (2x6-8)","10x12,5-8x15"],["Cable Curl (2x6-8)","10x45-10x50"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x17,5/10x15-10x15"]]},{"p":"2. Dönem","d":"14.08.2026","s":"2026-08-14","g":"CUMA 2.Push","e":[["Shoulder Press Machine (2x6-8)","(Deep)8x110-5x110"],["Dumbell Lateral Raise (3x8-10)","12x12,5-12x12,5-12x15/20x7,5"],["Dumbell Chest Press (2x6-8)","8x27,5-8x27,5"],["Incline Chest Press (2x6-8)","8x90-8x80"],["Pec Deck Fly (2x6-8)","8x80-8x85 8 dips"],["Triceps Pushdown (2x6-8)","10x75-7x75"],["Overhead Triceps Extension (3x6-8)","10x55-12x55"],["Shrug (3x8-10)","10x30-10x30-10x30"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Leg Raise (3x10)","10(20)-10/12x12-10x12"]]},{"p":"2. Dönem","d":"15.08.2026","s":"2026-08-15","g":"CUMARTESİ 2.Pull","e":[["Romanian Deadlift (2x5-6)","1x140-4x110-4x110 4 barfiks"],["Wide Grip Row (3x6-8)","8x84-8x84-8x84 1"],["Lat Pulldown (3x6-8)","9x84-8x84 2"],["Dumbell Curl (2x6-8)","10x15-10x15"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x17,5/10x15"]]},{"p":"2. Dönem","d":"17.08.2026","s":"2026-08-17","g":"PAZARTESİ 1.Push","e":[["Incline Bench Press (2x5-6)","7x27,5-8x27,5"],["Chest Press Machine (2x6-8)","10x95-10x95"],["Pec Deck Fly (2x6-8)","10x85-10x85 11 dips"],["Shoulder Press Machine (2x6-8)","10x10-10x15/10x15-12x20-10x20"],["Cable Lateral Raise (B 2x10-12) (F 3x 8-10)","8x95-8x95"],["Rear Delt Fly (3x6-8)","10x75-10x80-10x80"],["Triceps Pushdown (2x6-8)","10x75-9x75"],["Overhead Triceps Extension (2x6-8)","10x55-10x55"],["Cable Crunch (3x12)","Yok."],["Leg Raise (3x10)","Yok."]]},{"p":"2. Dönem","d":"18.08.2026","s":"2026-08-18","g":"SALI 1.Pull","e":[["Chest Supported Dumbell Row (2x6-8)","10x35-10x35"],["Lat Pulldown (2x6-8)","8x91-7x91-8x84"],["Wide Grip Row (2x6-8)","8x77-8x77"],["Incline Dumbell Curl (2x6-8)","10x12,5-6x15"],["Cable Curl (2x6-8)","10x50-10x50"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x17,5/10x15"]]},{"p":"2. Dönem","d":"21.08.2026","s":"2026-08-21","g":"CUMA 2.Push","e":[["Shoulder Press Machine (2x6-8)","7x110-6x110"],["Dumbell Lateral Raise (3x8-10)","12x12,5-12x12,5-12x15/20x7,5"],["Dumbell Chest Press (2x6-8)","6x30-7x27,5"],["Incline Chest Press (2x6-8)","10x85-7x85"],["Pec Deck Fly (2x6-8)","8x85-7.5x85 8 dips"],["Triceps Pushdown (2x6-8)","8x75-7x75"],["Overhead Triceps Extension (3x6-8)","10x55-9x55"],["Shrug (3x8-10)","10x35-10x35-10x35"],["Cable Crunch (3x12)","Yok."],["Leg Raise (3x10)","Yok."]]},{"p":"2. Dönem","d":"22.08.2026 - Örnek","s":"2026-08-22","g":"CUMARTESİ 2.Pull","e":[["Romanian Deadlift (2x5-6)","Leg Press (2x6-8)"],["Wide Grip Row (3x6-8)","Leg Extension (2x8-10)"],["Lat Pulldown (3x6-8)","Leg Curl (2x8-10)"],["Dumbell Curl (2x6-8)","Calf Raise (3x10)"],["Hammer Curl X Z Reverse Curl (1x8-10)","Cable Crunch (3x12)"],["Leg Extansion (2x6-8)","Leg Raise (3x10)"]]},{"p":"2. Dönem","d":"24.08.2026","s":"2026-08-24","g":"PAZARTESİ 1.Push","e":[["Incline Bench Press (2x5-6)","6x30-6x30"],["Chest Press Machine (2x6-8)","10x100-10x100"],["Pec Deck Fly (2x6-8)","8x90-8x85 9 dips"],["Shoulder Press Machine (2x6-8)","12x10-10x15/12x15-10x20-12x20"],["Cable Lateral Raise (B 2x10-12) (F 3x 8-10)","8x95-7x95"],["Rear Delt Fly (3x6-8)","10x80-10x80-10x80"],["Triceps Pushdown (2x6-8)","10x75-10x75"],["Overhead Triceps Extension (2x6-8)","9x60-10x60"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Leg Raise (3x10)","10(20)/15x8-10(25)/15x8"]]},{"p":"2. Dönem","d":"25.08.2026","s":"2026-08-25","g":"SALI 1.Pull","e":[["Chest Supported Dumbell Row (2x6-8)","10x35-10x35"],["Lat Pulldown (2x6-8)","8x91-7.5x91-7.5x84"],["Wide Grip Row (2x6-8)","10x77-8x77"],["Incline Dumbell Curl (2x6-8)","8x15-9x12,5"],["Cable Curl (2x6-8)","10x55-10x50"],["Hammer Curl X Z Reverse Curl (1x8-10)","11x17,5/10x15"]]},{"p":"2. Dönem","d":"26.08.2026","s":"2026-08-26","g":"ÇARŞAMBA Leg","e":[["Leg Press (2x6-8)","Yok."],["Squat (2x6-8)","Yok."],["Leg Extension (2x8-10)","Yok."],["Leg Curl (2x8-10)","Yok."],["Calf Raise (3x10)","Yok."]]},{"p":"2. Dönem","d":"28.08.2026 - Dümenden itiş","s":"2026-08-28","g":"CUMA 2.Push","e":[["Dumbell Lateral Raise (3x8-10)","15x12,5-11x15/12x7,5 4"],["Dumbell Chest Press (2x6-8)","7x30-6x30 1"],["Incline Chest Press (2x6-8)","10x85-6.5x85 2"],["Pec Deck Fly (2x6-8)","7x90 3"],["Triceps Pushdown (2x6-8)","10x75-9x75"],["Overhead Triceps Extension (3x6-8)","Yok."],["Shrug (3x8-10)","Yok."],["Cable Crunch (3x12)","Yok."],["Leg Raise (3x10)","Yok."]]},{"p":"2. Dönem","d":"29.08.2026","s":"2026-08-29","g":"CUMARTESİ 2.Pull","e":[["Romanian Deadlift (2x5-6)","10x84-10x84 2"],["Wide Grip Row (3x6-8)","10x84-10x84-10x84 1"],["Lat Pulldown (3x6-8)","Yok."],["Dumbell Curl (2x6-8)","10x15-10x15"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x17,5/10x15"],["Leg Extansion (2x6-8)","Yok."],["Leg Curl (1x8-10)","Yok."],["Calf Raises (3x10)","Yok."]]},{"p":"3. Dönem","d":"07.09.2026","s":"2026-09-07","g":"Push 1","e":[["Incline Dumbell Press (2x5-6)","6x30-6x30"],["Chest Press Machine (2x6-8)","7x100-6x100"],["Pec Deck Fly (2x8-10) / Dips (Tükeniş)","7x90-6x85 7"],["Cable Lateral Raise (B 2x10-12) (F 3x 8-10)","10x10-10x15/12x15-12x15-10x20"],["Shoulder Press Machine (2x6-8)","6x95-8x90"],["Rear Delt Fly (3x10)","Eski 10x65-10x70-10x70"],["Triceps Pushdown (2x6-8)","8x75-7x75"],["Overhead Triceps Extension (2x8-10)","10x55-10x55"]]},{"p":"3. Dönem","d":"08.09.2026","s":"2026-09-08","g":"Pull 1","e":[["Chest Supported Dumbell Row (2x6-8)","10x35-10x35"],["Neutral Grip Lat Pulldown (2x6-8)","Düz bar 6x84-6x77"],["V-Bar Cable Row (2x6-8)","8x70-9x70"],["Incline Dumbell Curl (2x6-8)","6x15-8x12,5"],["Cable Curl (2x6-8)","10x50-10x50"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x15/10x15"]]},{"p":"3. Dönem","d":"09.09.2026","s":"2026-09-09","g":"Leg 1","e":[["Hack Squat (2x6-8)","Hastalık."],["Leg Press (2x6-8)","Hastalık."],["Leg Extension (2x8-10)","Hastalık."],["Leg Curl (2x8-10)","Hastalık."],["Calf Raise (3x10)","Hastalık."],["Cable Crunch (3x12)","Hastalık."],["Oblique Extension (2x10)","Hastalık."],["Plank 3x(Tükeniş)","Hastalık."]]},{"p":"3. Dönem","d":"11.09.2026 (Cuma yapıldı)","s":"2026-09-11","g":"Push 2","e":[["Shoulder Press Machine (2x6-8)","7x110-4x110"],["Dumbell Lateral Raise (3x8-10)","12x12,5-15x12,5-12x15/20x7,5"],["Dumbell Chest Press (2x6-8)","6x30-5x30"],["Incline Chest Press Machine (2x6-8)","10x85-8x85"],["Pec Deck Fly (2x8-10)","7x90-6x85 9 dips"],["Triceps Pushdown (2x6-8)","8x75-4x75"],["Overhead Triceps Extension (3x8-10)","10x55-10x55-10x55"],["Dumbell Shrug (3x8-10)","10x30-10x30-10x30"],["Cable Crunch (3x12)","Hastalık."],["Leg Raise (3x10)","Hastalık."]]},{"p":"3. Dönem","d":"12.09.2026 (Cumartesi yapıldı)","s":"2026-09-12","g":"Pull 2","e":[["Romanian Deadlift (2x5-6)","Hastalık."],["Wide Grip Lat Pulldown (3x6-8)","10x70-10x70-8x77"],["Wide Grip Cable Row (3x6-8)","10x70-10x70-10x70"],["Dumbell Curl (2x6-8)","10x15-6x15"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x17,5/10x15"],["Leg Extansion (2x6-8)","Yok."],["Leg Curl (1x8-10)","Yok."],["Calf Raises (3x10)","Yok."]]},{"p":"3. Dönem","d":"14.09.2026","s":"2026-09-14","g":"Push 1","e":[["Incline Dumbell Press (2x5-6)","7x30-7x30"],["Chest Press Machine (2x6-8)","10x100-8x100"],["Pec Deck Fly (2x8-10) / Dips (Tükeniş)","9x90-6x90 8"],["Cable Lateral Raise (B 2x10-12) (F 3x 8-10)","10x10-10x15/12x15-15x15-10x20"],["Shoulder Press Machine (2x6-8)","6x95-7x90"],["Rear Delt Fly (3x10)","10x80-10x80-8x80"],["Triceps Pushdown (2x6-8)","10x75-10x75"],["Overhead Triceps Extension (2x8-10)","10x55-10x55"]]},{"p":"3. Dönem","d":"15.09.2026","s":"2026-09-15","g":"Pull 1","e":[["Chest Supported Dumbell Row (2x6-8)","10x35-10x35"],["Neutral Grip Lat Pulldown (2x6-8)","8x84-8x77"],["V-Bar Cable Row (2x6-8)","10x77-10x70"],["Incline Dumbell Curl (2x6-8)","8x15-8x12,5"],["Cable Curl (2x6-8)","8x55-10x50"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x17,5/10x15"]]},{"p":"3. Dönem","d":"16.09.2026","s":"2026-09-16","g":"Leg 1","e":[["Hack Squat (2x6-8)","8x50-8x60"],["Leg Press (2x6-8)","8x100-8x100"],["Leg Extension (2x8-10)","10x45-9x50"],["Leg Curl (2x8-10)","10x35-10x45"],["Calf Raise (3x10)","Smith 10x40-10x60-10x70"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Oblique Extension (2x10)","10x8-12x8"],["Plank 3x(Tükeniş)","01.15-01.00"]]},{"p":"3. Dönem","d":"18.09.2026 (Cuma yapıldı)","s":"2026-09-18","g":"Push 2","e":[["Shoulder Press Machine (2x6-8)","7x110-6x110"],["Dumbell Lateral Raise (3x8-10)","15x12,5-15x12,5-12x15/20x7,5"],["Dumbell Chest Press (2x6-8)","8x30-7x30"],["Incline Chest Press Machine (2x6-8)","8x90-5x90"],["Pec Deck Fly (2x8-10)","7x90-6x85 9 dips"],["Triceps Pushdown (2x6-8)","10x75-9x75"],["Overhead Triceps Extension (3x8-10)","10x55-10x55-10x55"],["Dumbell Shrug (3x8-10)","10x30-10x30-10x30"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Leg Raise (3x10)","10(30)-10(30)"]]},{"p":"3. Dönem","d":"19.09.2026 (Cumartesi yapıldı)","s":"2026-09-19","g":"Pull 2","e":[["Romanian Deadlift (2x5-6)","Yok."],["Wide Grip Lat Pulldown (3x6-8)","10x70-8x77-8x77"],["Wide Grip Cable Row (3x6-8)","10x70-10x70-8x77"],["Dumbell Curl (2x6-8)","10x15-9x15"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x17,5/10x15"],["Leg Extansion (2x6-8)","10x45-10x50"],["Leg Curl (1x8-10)","10x40"],["Calf Raises (3x10)","Yok."]]},{"p":"3. Dönem","d":"21.09.2026","s":"2026-09-21","g":"Push 1","e":[["Incline Dumbell Press (2x5-6)","7x30-7x30"],["Chest Press Machine (2x6-8)","10x100-8x100"],["Pec Deck Fly (2x8-10) / Dips (Tükeniş)","8x90-7x90 9"],["Cable Lateral Raise (B 2x10-12) (F 3x 8-10)","10x10-10x15/15x15-12x20-10x20"],["Shoulder Press Machine (2x6-8)","7x95-8x90"],["Rear Delt Fly (3x10)","10x80-10x80-10x80"],["Triceps Pushdown (2x6-8)","9x75-8x75"],["Overhead Triceps Extension (2x8-10)","12x55-12x60"]]},{"p":"3. Dönem","d":"22.09.2026","s":"2026-09-22","g":"Pull 1","e":[["Chest Supported Dumbell Row (2x6-8)","10x35-10x35"],["Neutral Grip Lat Pulldown (2x6-8)","10x84-8x84"],["V-Bar Cable Row (2x6-8)","10x77-8x77"],["Incline Dumbell Curl (2x6-8)","8x15-10x12,5"],["Cable Curl (2x6-8)","8x55-10x50"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x17,5/12x15"]]},{"p":"3. Dönem","d":"23.09.2026","s":"2026-09-23","g":"Leg 1","e":[["Hack Squat (2x6-8)","8x70-7x70"],["Leg Press (2x6-8)","8x120-8x120"],["Leg Extension (2x8-10)","10x60-8x55"],["Leg Curl (2x8-10)","10x45-10x45"],["Calf Raise (3x10)","10x90-10x100-10x100"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Oblique Extension (2x10)","12x8-12x8"],["Plank 3x(Tükeniş)","01.30-01.00"]]},{"p":"3. Dönem","d":"25.09.2026 (Cuma yapıldı)","s":"2026-09-25","g":"Push 2","e":[["Shoulder Press Machine (2x6-8)","7x110-6x110"],["Dumbell Lateral Raise (3x8-10)","15x12,5-12x15-14x15/20x7,5"],["Dumbell Chest Press (2x6-8)","8x30-7x30"],["Incline Chest Press Machine (2x6-8)","9x90-6x90"],["Pec Deck Fly (2x8-10)","8x90-7x90 11 dips"],["Triceps Pushdown (2x6-8)","10x75-8x75"],["Overhead Triceps Extension (3x8-10)","10x60-10x60-10x55"],["Dumbell Shrug (3x8-10)","10x30-10x30-10x30"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Leg Raise (3x10)","10(40)-10(20)"]]},{"p":"3. Dönem","d":"26.09.2026 (Cumartesi yapıldı)","s":"2026-09-26","g":"Pull 2","e":[["Romanian Deadlift (2x5-6)","Yok."],["Wide Grip Lat Pulldown (3x6-8)","10x77-10x77-8x77"],["Wide Grip Cable Row (3x6-8)","10x77-8x77-10x70"],["Dumbell Curl (2x6-8)","9x15-8x15"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x17,5/12x15"],["Leg Extansion (2x6-8)","Yok."],["Leg Curl (1x8-10)","Yok."],["Calf Raises (3x10)","Yok."]]},{"p":"3. Dönem","d":"28.09.2026","s":"2026-09-28","g":"Push 1","e":[["Incline Dumbell Press (2x5-6)","8x30-10x30"],["Chest Press Machine (2x6-8)","10x100-10x100"],["Pec Deck Fly (2x8-10) / Dips (Tükeniş)","8x90-8x90"],["Cable Lateral Raise (B 2x10-12) (F 3x 8-10)","12x10-10x15/12x15-12x20-12x20"],["Shoulder Press Machine (2x6-8)","8x95-8x90"],["Rear Delt Fly (3x10)","10x65-10x80"],["Triceps Pushdown (2x6-8)","10x75-10x75"],["Overhead Triceps Extension (2x8-10)","10x60-12x60"]]},{"p":"3. Dönem","d":"29.09.2026","s":"2026-09-29","g":"Pull 1","e":[["Chest Supported Dumbell Row (2x6-8)","10x35-10x35"],["Neutral Grip Lat Pulldown (2x6-8)","8x84-9x84"],["V-Bar Cable Row (2x6-8)","10x77-8x77"],["Incline Dumbell Curl (2x6-8)","10x15-7x15"],["Cable Curl (2x6-8)","10x55-10x55"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x17,5/15x15"]]},{"p":"3. Dönem","d":"30.09.2026","s":"2026-09-30","g":"Leg 1","e":[["Hack Squat (2x6-8)","Yok."],["Leg Press (2x6-8)","Yok."],["Leg Extension (2x8-10)","Yok."],["Leg Curl (2x8-10)","Yok."],["Calf Raise (3x10)","Yok."],["Cable Crunch (3x12)","Yok."],["Oblique Extension (2x10)","Yok."],["Plank 3x(Tükeniş)","Yok."]]},{"p":"3. Dönem","d":"02.10.2026 (Cuma yapıldı)","s":"2026-10-02","g":"Push 2","e":[["Shoulder Press Machine (2x6-8)","6x110-6x110"],["Dumbell Lateral Raise (3x8-10)","14x15-13x15-17x12,5/20x7,5"],["Dumbell Chest Press (2x6-8)","8x30-6x30"],["Incline Chest Press Machine (2x6-8)","9x90-6x90"],["Pec Deck Fly (2x8-10)","9x90-6x90 9 dips"],["Triceps Pushdown (2x6-8)","10x75-10x75"],["Overhead Triceps Extension (3x8-10)","10x60-10x60-10x60"],["Dumbell Shrug (3x8-10)","Yok."],["Cable Crunch (3x12)","Yok."],["Leg Raise (3x10)","Yok."]]},{"p":"3. Dönem","d":"03.10.2026 (Cumartesi yapıldı)","s":"2026-10-03","g":"Pull 2","e":[["Romanian Deadlift (2x5-6)","Yok."],["Wide Grip Lat Pulldown (3x6-8)","Yok."],["Wide Grip Cable Row (3x6-8)","Yok."],["Dumbell Curl (2x6-8)","Yok."],["Hammer Curl X Z Reverse Curl (1x8-10)","Yok."],["Leg Extansion (2x6-8)","Yok."],["Leg Curl (1x8-10)","Yok."],["Calf Raises (3x10)","Yok."]]},{"p":"3. Dönem","d":"05.10.2026","s":"2026-10-05","g":"Push 1","e":[["Incline Dumbell Press (2x5-6)","8x30-7x30"],["Chest Press Machine (2x6-8)","10x100-8x105"],["Pec Deck Fly (2x8-10) / Dips (Tükeniş)","10x90-9x90"],["Cable Lateral Raise (B 2x10-12) (F 3x 8-10)","10x10-10x15/15x15-15x20-15x20"],["Shoulder Press Machine (2x6-8)","9x95-7x95"],["Rear Delt Fly (3x10)","10x65-10x70-10x75"],["Triceps Pushdown (2x6-8)","10x75-10x75"],["Overhead Triceps Extension (2x8-10)","10x60-12x60"]]},{"p":"3. Dönem","d":"06.10.2026","s":"2026-10-06","g":"Pull 1","e":[["Chest Supported Dumbell Row (2x6-8)","10x35-10x35"],["Neutral Grip Lat Pulldown (2x6-8)","10x84-9x84"],["V-Bar Cable Row (2x6-8)","10x77-10x77"],["Incline Dumbell Curl (2x6-8)","10x15-8x15"],["Cable Curl (2x6-8)","10x60-10x60"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x17,5-15x15"]]},{"p":"3. Dönem","d":"07.10.2026","s":"2026-10-07","g":"Leg 1","e":[["Hack Squat (2x6-8)","Yok."],["Leg Press (2x6-8)","Yok."],["Leg Extension (2x8-10)","Yok."],["Leg Curl (2x8-10)","Yok."],["Calf Raise (3x10)","Yok."],["Cable Crunch (3x12)","Yok."],["Oblique Extension (2x10)","Yok."],["Plank 3x(Tükeniş)","Yok."]]},{"p":"3. Dönem","d":"09.10.2026 (Cuma yapıldı)","s":"2026-10-09","g":"Push 2","e":[["Shoulder Press Machine (2x6-8)","8x110-6x110"],["Dumbell Lateral Raise (3x8-10)","15x15-15x15-14x15/20x7,5"],["Dumbell Chest Press (2x6-8)","9x30-7x30"],["Incline Chest Press Machine (2x6-8)","10x90-8x90"],["Pec Deck Fly (2x8-10)","9x90-6x90"],["Triceps Pushdown (2x6-8)","11x75-9x75"],["Overhead Triceps Extension (3x8-10)","12x60-12x60-10x60"],["Dumbell Shrug (3x8-10)","12x30-10x30-10x30"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Leg Raise (3x10)","10(30)-10(20)"]]},{"p":"3. Dönem","d":"10.10.2026 (Cumartesi yapıldı)","s":"2026-10-10","g":"Pull 2","e":[["Romanian Deadlift (2x5-6)","Yok."],["Wide Grip Lat Pulldown (3x6-8)","10x84-10x84-8x84"],["Wide Grip Cable Row (3x6-8)","10x77-8x77-10x70"],["Dumbell Curl (2x6-8)","10x15-9x15"],["Hammer Curl X Z Reverse Curl (1x8-10)","10x17,5/15x15"],["Leg Extansion (2x6-8)","Yok."],["Leg Curl (1x8-10)","Yok."],["Calf Raises (3x10)","Yok."]]},{"p":"4. Dönem - Winter","d":"12.10.2026","s":"2026-10-12","g":"Winter Push 1","e":[["Incline Dumbell Press (2x5-6)","8x30-8x30"],["Chest Press Machine (2x6-8)","10x105-8x105"],["Pec Deck Fly (2x10-12) / Dips (Tükeniş)","9x90-7x90"],["Cable Lateral Raise (B 2x10-12) (F 3x 8-10)","12x10-10x15/15x20-15x20-12x20"],["Shoulder Press Machine (2x6-8)","9x95-8x95"],["Rear Delt Fly (3x10-12)","10x80-11x80-12x75"],["Triceps Pushdown (2x6-8)","12x75-10x75"],["Overhead Triceps Extension (2x8-10)","14x60-10x60"]]},{"p":"4. Dönem - Winter","d":"13.10.2026","s":"2026-10-13","g":"Winter Pull 1","e":[["Chest Supported Dumbell Row (2x6-8)","10x35-12x35"],["Neutral Grip Lat Pulldown (2x6-8)","11x84-9x84"],["V-Bar Cable Row (2x6-8)","10x77-10x77"],["Incline Dumbell Curl (2x6-8)","10x15-8x15"],["Cable Curl (2x6-8)","10x60-10x60"],["Hammer Curl X Z Reverse Curl (1x8-10)","12x17,5/10x20 (20Dk Kardiyo)"]]},{"p":"4. Dönem - Winter","d":"14.10.2026","s":"2026-10-14","g":"Winter Leg 1","e":[["Hack Squat (2x5-6)","Yok."],["Leg Extension (2x8-10)","Yok."],["Leg Curl (2x8-10)","Yok."],["Hip Thrust (3x8-10)","Yok."],["Calf Raise (3x10)","Yok."],["Cable Crunch (3x12)","Yok."],["Oblique Extension (2x10)","Yok."],["Plank 3x(Tükeniş)","Yok."]]},{"p":"4. Dönem - Winter","d":"15.10.2026","s":"2026-10-15","g":"Winter Push 2","e":[["Shoulder Press Machine (2x6-8)","10x110-8x110"],["Dumbell Lateral Raise (3x8-10)","15x15-15x15-15x15/20x7,5"],["Dumbell Chest Press (2x6-8)","7x30-7x30"],["Incline Chest Press Machine (2x6-8)","8x90-7x90"],["Pec Deck Fly (2x10-12)","8x90-6x90"],["Triceps Pushdown (2x6-8)","10x75-9x75"],["Overhead Triceps Extension (3x8-10)","12x60-12x60-11x60"],["Barbell Shrug (3x10-12)","10x10-13x15-12x17,5"]]},{"p":"4. Dönem - Winter","d":"16.10.2026","s":"2026-10-16","g":"Winter Pull 2","e":[["Neutral Grip Lat Pulldown (2x6-8)","10x84-10x84"],["T Bar Row (2x6-8)","3 Geniş Row  10x77-8x77"],["Wide Grip Cable Row (3x6-8)","2 Bent Over 10x40-10x60-10x60"],["Dumbell Curl (2x6-8)","10x15-10x15"],["Hammer Curl X Z Reverse Curl (1x8-10)","12x17,5-10x20 (20Dk Kardiyo)"]]},{"p":"4. Dönem - Winter","d":"17.10.2026","s":"2026-10-17","g":"Winter Leg 2","e":[["Leg Press (2x6-8)","Yok."],["Leg Extension (2x8-10)","Yok."],["Romanian Deadlift (2x5-6)","Yok."],["Leg Curl (2x8-10)","Yok."],["Calf Raise (3x10)","Yok."],["Cable Crunch (3x12)","Yok."],["Leg Raise (3x10)","Yok."]]},{"p":"4. Dönem - Winter","d":"19.10.2026 Hastalık","s":"2026-10-19","g":"Winter Push 1","e":[["Incline Dumbell Press (2x5-6)","10x30"],["Chest Press Machine (2x6-8)","12x105"],["Pec Deck Fly (2x10-12) / Dips (Tükeniş)","10x90"],["Cable Lateral Raise (B 2x10-12) (F 3x 8-10)","12x15/15x20-12x20"],["Shoulder Press Machine (2x6-8)","10x95"],["Rear Delt Fly (3x10-12)","10x80-10x80-8x85"],["Triceps Pushdown (2x6-8)","12x75-12x75"],["Overhead Triceps Extension (2x8-10)","12x65"]]},{"p":"4. Dönem - Winter","d":"20.10.2026","s":"2026-10-20","g":"Winter Pull 1","e":[["Chest Supported Dumbell Row (2x6-8)","Hastalık."],["Neutral Grip Lat Pulldown (2x6-8)","Hastalık."],["V-Bar Cable Row (2x6-8)","Hastalık."],["Incline Dumbell Curl (2x6-8)","Hastalık."],["Cable Curl (2x6-8)","Hastalık."],["Hammer Curl X Z Reverse Curl (1x8-10)","Hastalık."]]},{"p":"4. Dönem - Winter","d":"21.10.2026","s":"2026-10-21","g":"Winter Leg 1","e":[["Hack Squat (2x5-6)","Hastalık."],["Leg Extension (2x8-10)","Hastalık."],["Leg Curl (2x8-10)","Hastalık."],["Hip Thrust (3x8-10)","Hastalık."],["Calf Raise (3x10)","Hastalık."],["Cable Crunch (3x12)","Hastalık."],["Oblique Extension (2x10)","Hastalık."],["Plank 3x(Tükeniş)","Hastalık."]]},{"p":"4. Dönem - Winter","d":"22.10.2026","s":"2026-10-22","g":"Winter Push 2","e":[["Shoulder Press Machine (2x6-8)","Hastalık."],["Dumbell Lateral Raise (3x8-10)","Hastalık."],["Dumbell Chest Press (2x6-8)","Hastalık."],["Incline Chest Press Machine (2x6-8)","Hastalık."],["Pec Deck Fly (2x10-12)","Hastalık."],["Triceps Pushdown (2x6-8)","Hastalık."],["Overhead Triceps Extension (3x8-10)","Hastalık."],["Barbell Shrug (3x10-12)","Hastalık."]]},{"p":"4. Dönem - Winter","d":"23.10.2026","s":"2026-10-23","g":"Winter Pull 2","e":[["Neutral Grip Lat Pulldown (2x6-8)","Hastalık."],["T Bar Row (2x6-8)","Hastalık."],["Wide Grip Cable Row (3x6-8)","Hastalık."],["Dumbell Curl (2x6-8)","Hastalık."],["Hammer Curl X Z Reverse Curl (1x8-10)","Hastalık."]]},{"p":"4. Dönem - Winter","d":"24.10.2026","s":"2026-10-24","g":"Winter Leg 2","e":[["Leg Press (2x6-8)","Hastalık."],["Leg Extension (2x8-10)","Hastalık."],["Romanian Deadlift (2x5-6)","Hastalık."],["Leg Curl (2x8-10)","Hastalık."],["Calf Raise (3x10)","Hastalık."],["Cable Crunch (3x12)","Hastalık."],["Leg Raise (3x10)","Hastalık."]]},{"p":"4. Dönem - Winter","d":"26.10.2026 Pazartesi","s":"2026-10-26","g":"Winter Push 1","e":[["Incline Dumbell Press (2x5-6)","10x30-9x30"],["Chest Press Machine (2x6-8)","10x105-8x105"],["Pec Deck Fly (2x10-12) / Dips (Tükeniş)","8x90-7x85 8 dips"],["Cable Lateral Raise (B 2x10-12) (F 3x 8-10)","10x10-10x15/15x20-12x20-12x20"],["Shoulder Press Machine (2x6-8)","10x90-7x95"],["Rear Delt Fly (3x10-12)","10x85-10x85-10x80"],["Triceps Pushdown (2x6-8)","10x75-10x75"],["Overhead Triceps Extension (2x8-10)","12x65-10x65"]]},{"p":"4. Dönem - Winter","d":"27.10.2026","s":"2026-10-27","g":"Winter Pull 1","e":[["Chest Supported Dumbell Row (2x6-8)","12x35-10x35"],["Neutral Grip Lat Pulldown (2x6-8)","11x84-8x84"],["V-Bar Cable Row (2x6-8)","10x77-10x77"],["Incline Dumbell Curl (2x6-8)","9x15-7x15"],["Cable Curl (2x6-8)","9x60-7x55"],["Hammer Curl X Z Reverse Curl (1x8-10)","12x17,5/12x15 (20Dk Kardiyo)"]]},{"p":"4. Dönem - Winter","d":"28.10.2026","s":"2026-10-28","g":"Winter Leg 1","e":[["Hack Squat (2x5-6)","Yok."],["Leg Extension (2x8-10)","Yok."],["Leg Curl (2x8-10)","Yok."],["Hip Thrust (3x8-10)","Yok."],["Calf Raise (3x10)","Yok."],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Oblique Extension (2x10)","12x8-12x8"],["Plank 3x(Tükeniş)","Yok."]]},{"p":"4. Dönem - Winter","d":"29.10.2026","s":"2026-10-29","g":"Winter Push 2","e":[["Shoulder Press Machine (2x6-8)","7x110-6x110"],["Dumbell Lateral Raise (3x8-10)","15x15-15x15-15x15"],["Dumbell Chest Press (2x6-8)","10x30-9x30"],["Incline Chest Press Machine (2x6-8)","7x90-8x90"],["Pec Deck Fly (2x10-12)","8x90-7x90 12 dips"],["Triceps Pushdown (2x6-8)","10x75-10x75"],["Overhead Triceps Extension (3x8-10)","10x65-11x65-10x65"],["Barbell Shrug (3x10-12)","12x20-12x22,5-12x22,5"]]},{"p":"4. Dönem - Winter","d":"30.10.2026","s":"2026-10-30","g":"Winter Pull 2","e":[["Neutral Grip Lat Pulldown (2x6-8)","12x84-10x84"],["T Bar Row (2x6-8)","10x60-10x60"],["Wide Grip Cable Row (3x6-8)","10x77-8x84-10x77"],["Dumbell Curl (2x6-8)","12x15-12x15"],["Hammer Curl X Z Reverse Curl (1x8-10)","12x17,5/6x20 (20Dk Kardiyo)"]]},{"p":"4. Dönem - Winter","d":"31.10.2026","s":"2026-10-31","g":"Winter Leg 2","e":[["Leg Press (2x6-8)","Yok."],["Leg Extension (2x8-10)","Yok."],["Romanian Deadlift (2x5-6)","Yok."],["Leg Curl (2x8-10)","Yok."],["Calf Raise (3x10)","Yok."],["Cable Crunch (3x12)","Yok."],["Leg Raise (3x10)","Yok."]]},{"p":"4. Dönem - Winter","d":"02.11.2026","s":"2026-11-02","g":"Winter Push 1","e":[["Incline Dumbell Press (2x5-6)","10x30-10x30"],["Chest Press Machine (2x6-8)","10x105-10x105"],["Pec Deck Fly (2x10-12) / Dips (Tükeniş)","9x90-7x90"],["Cable Lateral Raise (B 2x10-12) (F 3x 8-10)","10x10-10x10/15x20-15x20-15x20"],["Shoulder Press Machine (2x6-8)","9x95-7x95"],["Rear Delt Fly (3x10-12)","10x85-10x85-10x85"],["Triceps Pushdown (2x6-8)","15x75-12x75"],["Overhead Triceps Extension (2x8-10)","14x65-12x65"]]},{"p":"4. Dönem - Winter","d":"03.11.2026","s":"2026-11-03","g":"Winter Pull 1","e":[["Chest Supported Dumbell Row (2x6-8)","8x40-9x40"],["Neutral Grip Lat Pulldown (2x6-8)","11x84-8x84"],["V-Bar Cable Row (2x6-8)","10x77-10x77"],["Incline Dumbell Curl (2x6-8)","10x15-7x15"],["Cable Curl (2x6-8)","10x60-8x55"],["Hammer Curl X Z Reverse Curl (1x8-10)","12x17,5/9x20 (20Dk Kardiyo)"]]},{"p":"4. Dönem - Winter","d":"04.11.2026","s":"2026-11-04","g":"Winter Leg 1","e":[["Hack Squat (2x5-6)","Yok."],["Leg Extension (2x8-10)","Yok."],["Leg Curl (2x8-10)","Yok."],["Hip Thrust (3x8-10)","Yok."],["Calf Raise (3x10)","Yok."],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Oblique Extension (2x10)","12x8-12x8"],["Plank 3x(Tükeniş)","Yok."]]},{"p":"4. Dönem - Winter","d":"05.11.2026","s":"2026-11-05","g":"Winter Push 2","e":[["Shoulder Press Machine (2x6-8)","8x110-7x110"],["Dumbell Lateral Raise (3x8-10)","15x15-15x15-15x15"],["Dumbell Chest Press (2x6-8)","10x30-9x30"],["Incline Chest Press Machine (2x6-8)","8.5x90-8x90"],["Pec Deck Fly (2x10-12)","8x90-7x90 11 dips"],["Triceps Pushdown (2x6-8)","12x75-9x75"],["Overhead Triceps Extension (3x8-10)","14x65-12x65-10x65"],["Barbell Shrug (3x10-12)","12x25-12x25-12x25 (20Dk Kardiyo)"]]},{"p":"4. Dönem - Winter","d":"06.11.2026","s":"2026-11-06","g":"Winter Pull 2","e":[["Neutral Grip Lat Pulldown (2x6-8)","8x91-8x84"],["T Bar Row (2x6-8)","10x60-11x60"],["Wide Grip Cable Row (3x6-8)","10x77-10x77"],["Dumbell Curl (2x6-8)","12x15-12x15"],["Hammer Curl X Z Reverse Curl (1x8-10)","12x17,5/6x20-15x15 (15Dk Kardiyo)"]]},{"p":"4. Dönem - Winter","d":"07.11.2026","s":"2026-11-07","g":"Winter Leg 2","e":[["—","Hareket kaydı girilmemiş"]]},{"p":"4. Dönem - Winter","d":"09.11.2026","s":"2026-11-09","g":"Winter Push 1","e":[["Incline Dumbell Press (2x5-6)","12x30-10x30"],["Chest Press Machine (2x6-8)","10x105-8x105"],["Pec Deck Fly (2x10-12) / Dips (Tükeniş)","9x90-8x85"],["Cable Lateral Raise (B 2x10-12) (F 3x 8-10)","10x10-10x15/15x20-15x20-15xq0"],["Shoulder Press Machine (2x6-8)","9x95-8x95"],["Rear Delt Fly (3x10-12)","Diger makine 10x75-10x75-10x75"],["Triceps Pushdown (2x6-8)","15x75-11x75"],["Overhead Triceps Extension (2x8-10)","10x65-10x65 (20Dk Kardiyo)"]]},{"p":"4. Dönem - Winter","d":"10.11.2026","s":"2026-11-10","g":"Winter Pull 1","e":[["Chest Supported Dumbell Row (2x6-8)","8x40-9x40"],["Neutral Grip Lat Pulldown (2x6-8)","11x84-9x84"],["V-Bar Cable Row (2x6-8)","10x77-10x77"],["Incline Dumbell Curl (2x6-8)","10x15-10x15"],["Cable Curl (2x6-8)","10x60-8x55"],["Hammer Curl X Z Reverse Curl (1x8-10)","12x17,5-12x17,5/12x20-12x20 (22Dk Eğimli)"]]},{"p":"4. Dönem - Winter","d":"11.11.2026","s":"2026-11-11","g":"Winter Leg 1","e":[["Hack Squat (2x5-6)","6x60-6x60"],["Leg Extension (2x8-10)","10x60-9x60"],["Leg Curl (2x8-10)","10x40-10x45"],["Hip Thrust (3x8-10)","10x20-10x40-10x60"],["Calf Raise (3x10)","10x60-10x100-10x100"],["Cable Crunch (3x12)","12x75-12x75-12x75"],["Oblique Extension (2x10)","12x8-12x8"],["Plank 3x(Tükeniş)","01.10-01.00"]]},{"p":"4. Dönem - Winter","d":"12.11.2026","s":"2026-11-12","g":"Winter Push 2","e":[["Shoulder Press Machine (2x6-8)","9x110-8x110"],["Dumbell Lateral Raise (3x8-10)","15x15-15x15-15x15/15x7,5"],["Dumbell Chest Press (2x6-8)","12x30-11.5x30"],["Incline Chest Press Machine (2x6-8)","9x90-7x90"],["Pec Deck Fly (2x10-12)","9x90-9x90"],["Triceps Pushdown (2x6-8)","16x75-15x75"],["Overhead Triceps Extension (3x8-10)","15x70-15x70"],["Barbell Shrug (3x10-12)","12x20-10x30-10x30 (20Dk Bisiklet)"]]},{"p":"4. Dönem - Winter","d":"13.11.2026","s":"2026-11-13","g":"Winter Pull 2","e":[["—","Hareket kaydı girilmemiş"]]},{"p":"4. Dönem - Winter","d":"14.11.2026","s":"2026-11-14","g":"Winter Leg 2","e":[["—","Hareket kaydı girilmemiş"]]},{"p":"4. Dönem - Winter","d":"16.11.2026","s":"2026-11-16","g":"Winter Push 1","e":[["Incline Dumbell Press (2x5-6)","12x30-12x30"],["Chest Press Machine (2x6-8)","10x105-10x105"],["Pec Deck Fly (2x10-12) / Dips (Tükeniş)","10x90-7x90"],["Cable Lateral Raise (B 2x10-12) (F 3x 8-10)","10x10-10x15/15x20-10x20(Çapraz)-6x20(Çapraz)"],["Shoulder Press Machine (2x6-8)","9x95-8x95"],["Rear Delt Fly (3x10-12)","10x85-10x80-10x80"],["Triceps Pushdown (2x6-8)","15x75-15x75"],["Overhead Triceps Extension (2x8-10)","15x65-15x65 (5Dk Eğimli 15Dk Bisiklet)"]]},{"p":"4. Dönem - Winter","d":"17.11.2026","s":"2026-11-17","g":"Winter Pull 1","e":[["Chest Supported Dumbell Row (2x6-8)","9x40-9x40"],["Neutral Grip Lat Pulldown (2x6-8)","11x84-9x84"],["V-Bar Cable Row (2x6-8)","10x77-10x77"],["Incline Dumbell Curl (2x6-8)","10x15-10x15"],["Cable Curl (2x6-8)","8x60-12x55"],["Hammer Curl X Z Reverse Curl (1x8-10)","12x17,5-12x17,5/12x20-10x20 (20Dk Bisiklet)"]]},{"p":"4. Dönem - Winter","d":"19.11.2026","s":"2026-11-19","g":"Winter Push 2","e":[["Shoulder Press Machine (2x6-8)","9x110-8x110"],["Dumbell Lateral Raise (3x8-10)","15x15-15x15-15x15"],["Dumbell Chest Press (2x6-8)","13x30-12x30"],["Incline Chest Press Machine (2x6-8)","10x90-8x90"],["Pec Deck Fly (2x10-12)","7x90-9x90"],["Triceps Pushdown (2x6-8)","15x75-11x75"],["Overhead Triceps Extension (3x8-10)","12x65-12x65"],["Barbell Shrug (3x10-12)","12x30-10x30-10x35"]]},{"p":"4. Dönem - Winter","d":"26.11.2026","s":"2026-11-26","g":"Winter Push 2","e":[["Shoulder Press Machine (2x6-8)","10x110-9.5x110"],["Dumbell Lateral Raise (3x8-10)","15x15-15x15-15x15"],["Dumbell Chest Press (2x6-8)","12x30-12x30"],["Incline Chest Press Machine (2x6-8)","7x90-10x80"],["Pec Deck Fly (2x10-12)","7x90-8x85"],["Triceps Pushdown (2x6-8)","13x75-12x75"],["Overhead Triceps Extension (3x8-10)","12x65-12x65"],["Barbell Shrug (3x10-12)","Yok. (20Dk Bisiklet)"]]},{"p":"4. Dönem - Winter","d":"27.11.2026","s":"2026-11-27","g":"Winter Pull 2","e":[["Neutral Grip Lat Pulldown (2x6-8)","10x84-8x84"],["T Bar Row (2x6-8)","10x60-10x60"],["Wide Grip Cable Row (3x6-8)","10x77-10x77"],["Dumbell Curl (2x6-8)","12x15-12x15"],["Hammer Curl X Z Reverse Curl (1x8-10)","12x17,5/12x15 (20Dk Koşu Bandi)"]]}];
+function fmtDateTR(iso){if(!iso||!/^\d{4}-\d{2}-\d{2}$/.test(iso))return iso||"—";let [y,m,d]=iso.split("-");return `${d}.${m}.${y}`;}
+const ARCHIVE_PERIODS=["5. Dönem","4. Dönem - Winter","3. Dönem","2. Dönem","1. Dönem"];
+const P5_DAY_ORDER=["Push 1","Pull 1","Leg 1","Push 2","Pull 2","Leg 2"];
+const P5_EXTRA_ENTRIES=[
+  {p:"5. Dönem",d:"02.12.2026",s:"2026-12-02",g:"Leg 1",e:program["Leg 1"].map(([n])=>[n,"Yok."])},
+  {p:"5. Dönem",d:"05.12.2026",s:"2026-12-05",g:"Leg 2",e:program["Leg 2"].map(([n])=>[n,"Yok."])}
+];
+let archiveState={period:"5. Dönem",day:"",index:-1,sort:"desc",autoPicked:false};
+function getArchiveAll(){
+  const appEntries=(sessions||[]).map(s=>({
+    p:"5. Dönem",
+    d:fmtDateTR(s.date),
+    s:s.date||"0000-00-00",
+    g:s.name||"Antrenman",
+    e:(s.exercises||[]).map(ex=>[ex.exercise,ex.exercise==="Kardiyo"?((ex.sets||[]).map(fmtCardioSet).filter(Boolean).join(" | ")||"—"):((ex.sets||[]).map(x=>`${x.reps}x${x.weight}`).join("-")||"—")])
+  }));
+  P5_EXTRA_ENTRIES.forEach(extra=>{
+    if(!appEntries.some(x=>x.s===extra.s&&x.g===extra.g))appEntries.push(extra);
+  });
+  return [...appEntries,...LEGACY_ARCHIVE];
+}
+function selectArchivePeriod(p){archiveState.period=p;archiveState.day="";archiveState.index=-1;renderArchiveTable();}
+function selectArchiveDay(g){archiveState.day=g;archiveState.index=0;renderArchiveTable();}
+function selectArchiveDate(idx){archiveState.index=idx;renderArchiveTable();}
+function selectArchiveSort(val){archiveState.sort=val==="asc"?"asc":"desc";archiveState.index=0;renderArchiveTable();}
+function renderArchiveTable(){
+  const pRoot=document.getElementById("archivePeriodPills");
+  const dRoot=document.getElementById("archiveDayPills");
+  const cRoot=document.getElementById("archiveDateCards");
+  const detail=document.getElementById("archiveDetail");
+  const sortEl=document.getElementById("archiveDateSort");
+  if(!pRoot||!dRoot||!cRoot||!detail)return;
+  if(sortEl)sortEl.value=archiveState.sort;
+  const all=getArchiveAll();
+  if(!archiveState.autoPicked){
+    archiveState.autoPicked=true;
+    archiveState.period="5. Dönem";
+  }
+  pRoot.innerHTML=ARCHIVE_PERIODS.map(p=>{
+    const cnt=all.filter(x=>x.p===p).length;
+    const label=p==="5. Dönem"?`5. Dönem (Uygulama · ${cnt})`:`${p} (${cnt})`;
+    return `<button class="pickbtn ${archiveState.period===p?'active':''}" onclick="selectArchivePeriod('${p.replace(/'/g,"\\'")}')">${esc(label)}</button>`;
+  }).join("");
+  const periodEntries=all.filter(x=>x.p===archiveState.period);
+  let days=[...new Set(periodEntries.map(x=>x.g))];
+  if(archiveState.period==="5. Dönem"){
+    days.sort((a,b)=>{
+      const ia=P5_DAY_ORDER.indexOf(a),ib=P5_DAY_ORDER.indexOf(b);
+      if(ia>=0&&ib>=0)return ia-ib;
+      if(ia>=0)return -1;
+      if(ib>=0)return 1;
+      return a.localeCompare(b);
+    });
+  }
+  if(!days.includes(archiveState.day))archiveState.day=days[0]||"";
+  dRoot.innerHTML=days.length?days.map(g=>`<button class="pickbtn ${archiveState.day===g?'active':''}" onclick="selectArchiveDay('${g.replace(/'/g,"\\'")}')">${esc(g)}</button>`).join(""):'<span class="small">Bu dönemde henüz kayıt yok.</span>';
+  const dayEntries=periodEntries.filter(x=>x.g===archiveState.day).sort((a,b)=>archiveState.sort==="asc"?a.s.localeCompare(b.s):b.s.localeCompare(a.s));
+  if(!dayEntries.length){
+    cRoot.innerHTML='<span class="small">Bu gün için kayıt bulunamadı.</span>';
+    detail.style.display="none";
+    return;
+  }
+  if(archiveState.index<0||archiveState.index>=dayEntries.length)archiveState.index=0;
+  cRoot.innerHTML=dayEntries.map((entry,idx)=>{
+    const preview=entry.e.slice(0,3).map(([n,v])=>`${n}: ${v}`).join(" · ");
+    const more=entry.e.length>3?` (+${entry.e.length-3})`:"";
+    return `<button class="datecard ${archiveState.index===idx?'active':''}" onclick="selectArchiveDate(${idx})"><strong>${esc(entry.d)}</strong><small>${entry.e.length} hareket · ${esc(preview+more)}</small></button>`;
+  }).join("");
+  const sel=dayEntries[archiveState.index];
+  const chronoEntries=dayEntries.slice().sort((a,b)=>a.s.localeCompare(b.s));
+  const chronoIdx=chronoEntries.indexOf(sel);
+  const prevEntry=chronoIdx>0?chronoEntries[chronoIdx-1]:null;
+  const normEx=s=>String(s||"").replace(/\(.*?\)/g,"").trim().toLowerCase();
+  const isSkip=str=>!str||/^(yok|tatil|hastalık|sınav|bayram|—)/i.test(str.trim());
+  const parseSets=str=>isSkip(str)?[]:[...str.matchAll(/(\d+(?:[.,]\d+)?)(\s*[x×]\s*)(\d+(?:[.,]\d+)?)/gi)];
+  const findPrevEx=name=>{
+    if(!prevEntry)return null;
+    const exact=prevEntry.e.find(([pn])=>pn===name);
+    if(exact)return exact[1];
+    const base=normEx(name);
+    const fuzzy=prevEntry.e.find(([pn])=>normEx(pn)===base);
+    return fuzzy?fuzzy[1]:null;
+  };
+  const renderComparedSets=(nowStr,prevStr)=>{
+    if(isSkip(nowStr)||isSkip(prevStr))return esc(nowStr);
+    const nowMs=parseSets(nowStr),prevMs=parseSets(prevStr);
+    if(!nowMs.length||!prevMs.length)return esc(nowStr);
+    let out="",last=0;
+    nowMs.forEach((m,idx)=>{
+      out+=esc(nowStr.slice(last,m.index));
+      if(idx<prevMs.length){
+        const rNow=parseFloat(m[1].replace(",",".")),wNow=parseFloat(m[3].replace(",","."));
+        const rPrev=parseFloat(prevMs[idx][1].replace(",",".")),wPrev=parseFloat(prevMs[idx][3].replace(",","."));
+        const sNow=wNow*(1+rNow/30),sPrev=wPrev*(1+rPrev/30);
+        const cls=sNow>sPrev+1e-6?"delta-pos":sNow<sPrev-1e-6?"delta-neg":"";
+        out+=cls?`<span class="${cls}" style="font-weight:700">${esc(m[0])}</span>`:esc(m[0]);
+      }else{
+        out+=esc(m[0]);
+      }
+      last=m.index+m[0].length;
+    });
+    out+=esc(nowStr.slice(last));
+    return out;
+  };
+  const badgeCls=sel.p==="5. Dönem"?"period-badge p5":"period-badge";
+  detail.style.display="block";
+  const prevHeader=prevEntry?`Önceki Hafta (${esc(prevEntry.d)})`:"Önceki Hafta";
+  detail.innerHTML=`<div class="measurehero" style="margin-bottom:10px"><div><h3 style="margin:0">${esc(sel.d)} · ${esc(sel.g)}</h3><span class="small">${sel.e.length} hareket kaydedildi${prevEntry?` · Karşılaştırma: ${esc(prevEntry.d)}`:""}</span></div><span class="${badgeCls}">${esc(sel.p)}</span></div><div class="measuretable archivetable"><table><thead><tr><th>Hareket</th><th>Bu Hafta (Set · Tekrar)</th><th>${prevHeader}</th></tr></thead><tbody>${sel.e.map(([n,v])=>{
+    const pv=findPrevEx(n);
+    return `<tr><td><strong>${esc(n)}</strong></td><td>${renderComparedSets(v,pv)}</td><td class="small">${pv!==null?esc(pv):"—"}</td></tr>`;
+  }).join("")}</tbody></table></div>`;
+}
+seedLegacyWeights();seedLegacyWeights();normalizePush1Cardio();renderStats();renderHistory();renderProgram();loadProfile();renderMeasures();renderArchiveTable();renderBodyMap();initCloud();
+
+const BODY_TIERS=[
+  {level:0,name:"Başlangıç",color:"#6c7582",min:0},
+  {level:1,name:"Gelişiyor",color:"#5fa8ff",min:20},
+  {level:2,name:"Orta",color:"#3bd671",min:38},
+  {level:3,name:"İyi",color:"#c6f135",min:56},
+  {level:4,name:"Güçlü",color:"#f6b93b",min:74},
+  {level:5,name:"Elit",color:"#ff5e78",min:88}
+];
+
+const BODY_REGION_DEFS=[
+  {id:"chest",name:"Göğüs",sub:"İtiş gücü & üst/orta göğüs"},
+  {id:"shoulders",name:"Omuz & Trapez",sub:"Baş üstü itiş, lateral & trapez"},
+  {id:"back",name:"Sırt & Kanat",sub:"Dikey ve yatay çekiş gücü"},
+  {id:"biceps",name:"Biceps & Ön Kol",sub:"Dirsek fleksiyonu & tutuş"},
+  {id:"triceps",name:"Triceps",sub:"Dirsek ekstansiyonu & itiş desteği"},
+  {id:"core",name:"Karın & Core",sub:"Gövde stabilitesi & fleksiyon"},
+  {id:"quads",name:"Ön Bacak (Quads)",sub:"Diz ekstansiyonu & squat gücü"},
+  {id:"posterior",name:"Arka Bacak & Kalça",sub:"Kalça menteşesi, hamstring & baldır"}
+];
+
+let selectedBodyRegion="chest";
+
+function classifyMuscleRegion(exName){
+  const n=String(exName||"").toLowerCase();
+  if(!n||n.includes("kardiyo"))return null;
+  if(n.includes("leg pull")||n.includes("crunch")||n.includes("oblique")||n.includes("leg raise")||n.includes("plank"))return "core";
+  if(n.includes("hack squat")||n.includes("leg press")||n.includes("leg extension")||n.includes("squat"))return "quads";
+  if(n.includes("romanian")||n.includes("rdl")||n.includes("leg curl")||n.includes("hip thrust")||n.includes("calf"))return "posterior";
+  if(n.includes("triceps")||n.includes("pushdown")||n.includes("overhead rope")||n.includes("overhead extension"))return "triceps";
+  if(n.includes("curl")||n.includes("hammer"))return "biceps";
+  if(n.includes("shoulder")||n.includes("lateral")||n.includes("rear delt")||n.includes("shrug"))return "shoulders";
+  if(n.includes("lat pulldown")||n.includes("pulldown")||n.includes("row"))return "back";
+  if(n.includes("chest")||n.includes("incline")||n.includes("pec deck")||n.includes("bench"))return "chest";
+  return null;
+}
+
+function exerciseRef1RM(exName,bw){
+  const n=String(exName||"").toLowerCase();
+  const r=bw>0?bw:84;
+  if(n.includes("hack squat"))return r*1.75;
+  if(n.includes("leg press"))return r*2.8;
+  if(n.includes("romanian")||n.includes("rdl"))return r*1.55;
+  if(n.includes("hip thrust"))return r*1.9;
+  if(n.includes("leg extension"))return r*1.15;
+  if(n.includes("leg curl"))return r*0.95;
+  if(n.includes("calf"))return r*1.35;
+  if(n.includes("chest press"))return r*1.25;
+  if(n.includes("incline")&&n.includes("dumbbell"))return r*0.52;
+  if(n.includes("15° dumbbell"))return r*0.54;
+  if(n.includes("incline"))return r*1.1;
+  if(n.includes("pec deck")||n.includes("chest fly"))return r*0.95;
+  if(n.includes("lat pulldown")||n.includes("pulldown"))return r*1.18;
+  if(n.includes("chest-supported"))return r*0.48;
+  if(n.includes("row"))return r*1.15;
+  if(n.includes("shoulder press"))return r*0.95;
+  if(n.includes("shrug"))return r*1.3;
+  if(n.includes("lateral")||n.includes("rear delt"))return r*0.24;
+  if(n.includes("pushdown"))return r*0.72;
+  if(n.includes("triceps")||n.includes("overhead"))return r*0.62;
+  if(n.includes("dumbbell curl")||n.includes("hammer"))return r*0.28;
+  if(n.includes("curl"))return r*0.65;
+  if(n.includes("crunch"))return r*0.95;
+  if(n.includes("oblique"))return r*0.65;
+  return r*0.8;
+}
+
+function getCurrentBodyWeight(){
+  if(Array.isArray(weighIns)&&weighIns.length){
+    const sorted=weighIns.slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+    const w=parseFloat(sorted[0].weight);
+    if(w>30)return w;
+  }
+  return 84;
+}
+
+function computeBodyRegions(){
+  const bw=getCurrentBodyWeight();
+  const map={};
+  BODY_REGION_DEFS.forEach(r=>{
+    map[r.id]={...r,sets:0,bestScore:0,bestLift:null,firstE1rm:null,lastE1rm:null,exMap:{}};
+  });
+
+  const recordSet=(date,exName,kg,reps)=>{
+    if(!(kg>0&&reps>0))return;
+    const regId=classifyMuscleRegion(exName);
+    if(!regId||!map[regId])return;
+    const reg=map[regId];
+    const e1rm=kg*(1+reps/30);
+    const ref=exerciseRef1RM(exName,bw);
+    const ratio=e1rm/Math.max(1,ref);
+    const setScore=Math.min(100,Math.max(8,Math.round(ratio*74)));
+    reg.sets++;
+    const cleanName=String(exName).replace(/\(.*?\)/g,"").trim();
+    if(!reg.exMap[cleanName])reg.exMap[cleanName]={name:cleanName,first:e1rm,last:e1rm,best:e1rm,bestKg:kg,bestReps:reps,score:setScore};
+    else{
+      const item=reg.exMap[cleanName];
+      item.last=e1rm;
+      if(e1rm>item.best){item.best=e1rm;item.bestKg=kg;item.bestReps=reps;item.score=setScore;}
+    }
+    if(setScore>reg.bestScore||(setScore===reg.bestScore&&(!reg.bestLift||e1rm>reg.bestLift.e1rm))){
+      reg.bestScore=setScore;
+      reg.bestLift={name:cleanName,kg,reps,e1rm};
+    }
+  };
+
+  if(typeof LEGACY_ARCHIVE!=="undefined"){
+    const arch=LEGACY_ARCHIVE.slice().sort((a,b)=>(a.s||"").localeCompare(b.s||""));
+    arch.forEach(entry=>{
+      (entry.e||[]).forEach(([exName,setStr])=>{
+        if(!setStr||/^(yok|tatil|hastalık|sınav|bayram|—)/i.test(String(setStr).trim()))return;
+        const ms=[...String(setStr).matchAll(/(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)/gi)];
+        ms.forEach(m=>{
+          const reps=parseFloat(m[1].replace(",","."));
+          const kg=parseFloat(m[2].replace(",","."));
+          recordSet(entry.s||"",exName,kg,reps);
+        });
+      });
+    });
+  }
+
+  const sessSorted=(sessions||[]).slice().sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")));
+  sessSorted.forEach(s=>{
+    (s.exercises||[]).forEach(ex=>{
+      (ex.sets||[]).forEach(st=>{
+        const kg=parseFloat(st.kg);
+        const reps=parseFloat(st.reps);
+        recordSet(s.date||"",ex.exercise,kg,reps);
+      });
+    });
+  });
+
+  return BODY_REGION_DEFS.map(def=>{
+    const r=map[def.id];
+    const exVals=Object.values(r.exMap);
+    const topScores=exVals.map(x=>x.score).sort((a,b)=>b-a).slice(0,3);
+    const score=topScores.length?Math.round(topScores.reduce((a,b)=>a+b,0)/topScores.length):0;
+    const pctChanges=exVals.filter(x=>x.first>0&&x.last>0).map(x=>((x.last-x.first)/x.first)*100);
+    const avgProg=pctChanges.length?Math.round(pctChanges.reduce((a,b)=>a+b,0)/pctChanges.length):0;
+    let tier=BODY_TIERS[0];
+    if(r.sets>0){
+      for(let i=BODY_TIERS.length-1;i>=0;i--){
+        if(score>=BODY_TIERS[i].min){tier=BODY_TIERS[i];break;}
+      }
+    }
+    let comment="Bu bölge için henüz yeterli ağırlıklı set kaydı yok.";
+    if(r.sets>0){
+      const bestTxt=r.bestLift?`${r.bestLift.name} (${r.bestLift.kg} kg × ${r.bestLift.reps})`:"en iyi setin";
+      const progTxt=avgProg>=12?`İlk kayıtlarından bugüne %${avgProg} güç artışı çok iyi bir ivme.`
+        :avgProg>0?`İlk kayıtlarına göre +%${avgProg} istikrarlı bir ilerleme var.`
+        :avgProg<0?`Son dönem ağırlıklarında %${Math.abs(avgProg)} hafif bir dalgalanma görünüyor; toparlanmayı takip et.`
+        :"Ağırlıklar mevcut seviyede dengeli seyrediyor.";
+      if(tier.level>=4)comment=`${bestTxt} ile ${tier.name.toLowerCase()} seviyedesin. ${progTxt} Mevcut hacmi koruyup kademeli yüklenmeye devam edebilirsin.`;
+      else if(tier.level===3)comment=`${bestTxt} sağlam bir temel oluşturmuş. ${progTxt} Haftalık son setlerde 1–2 tekrar veya küçük ağırlık artışları seni bir üst kademeye taşır.`;
+      else if(tier.level===2)comment=`${bestTxt} orta seviyede dengeli ilerliyor. ${progTxt} İlk çalışma setlerinde formu bozmadan progrese odaklanman hızlı sıçrama sağlar.`;
+      else comment=`${bestTxt} ile gelişim aşamasındasın. ${progTxt} Düzenli takip ve kademeli artışla bu bölge hızla yukarı çıkacaktır.`;
+    }
+    return {...r,score,avgProg,tier,comment};
+  });
+}
+
+function selectBodyRegion(id){
+  selectedBodyRegion=id;
+  document.querySelectorAll(".muscle-part").forEach(el=>el.classList.toggle("active",el.dataset.region===id));
+  document.querySelectorAll(".region-card").forEach(el=>el.classList.toggle("active",el.dataset.region===id));
+}
+
+function renderBodyMap(){
+  const listEl=document.getElementById("bodyRegionsList");
+  if(!listEl)return;
+  const bw=getCurrentBodyWeight();
+  const bwBadge=document.getElementById("bodyBwBadge");
+  if(bwBadge)bwBadge.textContent=`Referans vücut ağırlığı: ${bw.toFixed(2).replace(/\.00$/,"")} kg`;
+
+  const legendEl=document.getElementById("bodyLegend");
+  if(legendEl){
+    legendEl.innerHTML=BODY_TIERS.map(t=>`<span class="legend-chip"><span class="legend-dot" style="background:${t.color}"></span>${t.name}</span>`).join("");
+  }
+
+  const regions=computeBodyRegions();
+  const byId={};
+  regions.forEach(r=>{byId[r.id]=r;});
+
+  document.querySelectorAll(".muscle-part").forEach(el=>{
+    const reg=byId[el.dataset.region];
+    const col=reg&&reg.sets>0?reg.tier.color:"#252c3b";
+    el.setAttribute("fill",col);
+    el.onclick=()=>selectBodyRegion(el.dataset.region);
+  });
+
+  const activeRegs=regions.filter(r=>r.sets>0);
+  const avgScore=activeRegs.length?Math.round(activeRegs.reduce((s,r)=>s+r.score,0)/activeRegs.length):0;
+  let overallTier=BODY_TIERS[0];
+  for(let i=BODY_TIERS.length-1;i>=0;i--){if(avgScore>=BODY_TIERS[i].min){overallTier=BODY_TIERS[i];break;}}
+  const strongest=activeRegs.slice().sort((a,b)=>b.score-a.score)[0];
+  const focus=activeRegs.slice().sort((a,b)=>a.score-b.score)[0];
+
+  const sumEl=document.getElementById("bodySummary");
+  if(sumEl){
+    sumEl.innerHTML=`
+      <div class="body-sum-card"><div class="body-sum-lbl">Genel Vücut Seviyesi</div><div class="body-sum-val" style="color:${overallTier.color}">${overallTier.name} (${avgScore}/100)</div></div>
+      <div class="body-sum-card"><div class="body-sum-lbl">En Güçlü Bölge</div><div class="body-sum-val">${strongest?`${strongest.name} · ${strongest.tier.name}`:"—"}</div></div>
+      <div class="body-sum-card"><div class="body-sum-lbl">Gelişime Açık Bölge</div><div class="body-sum-val">${focus?`${focus.name} · ${focus.tier.name}`:"—"}</div></div>
+    `;
+  }
+
+  listEl.innerHTML=regions.map(r=>{
+    const bestStr=r.bestLift?`${r.bestLift.name}: <b>${r.bestLift.kg} kg × ${r.bestLift.reps}</b> (~${Math.round(r.bestLift.e1rm)} kg 1RM)`:"Kayıt yok";
+    const progStr=r.avgProg>0?`<span style="color:#3bd671">+%${r.avgProg}</span>`:r.avgProg<0?`<span style="color:#ff5e78">-%${Math.abs(r.avgProg)}</span>`:"%0";
+    return `<div class="region-card${r.id===selectedBodyRegion?" active":""}" data-region="${r.id}" onclick="selectBodyRegion('${r.id}')">
+      <div class="region-head">
+        <div><div class="region-name">${r.name}</div><div class="small">${r.sub}</div></div>
+        <span class="region-badge" style="background:${r.sets>0?r.tier.color:"#4a5568"}">${r.sets>0?r.tier.name:"Veri Yok"}</span>
+      </div>
+      <div class="region-bar"><div class="region-fill" style="width:${r.sets>0?r.score:0}%;background:${r.tier.color}"></div></div>
+      <div class="region-meta">${bestStr}<br>Toplam set: <b>${r.sets}</b> · Genel gelişim: ${progStr} · Skor: <b>${r.score}/100</b></div>
+      <div class="region-comment" style="border-left-color:${r.tier.color}">${r.comment}</div>
+    </div>`;
+  }).join("");
+
+  selectBodyRegion(selectedBodyRegion);
+}
+
+</script>
+</body>
+</html>
